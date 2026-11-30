@@ -2102,7 +2102,7 @@ function setLang(lang, announce){
 }
 
 /* ---------- Wire up ---------- */
-$("btnStart").onclick = () => { unlockSpeech(); listenNow(); };
+$("btnStart").onclick = () => { unlockSpeech(); listenNow(true); };
 /* Hackathon feedback: people could not find the start button. A tap anywhere on
    the welcome screen (outside the language buttons), or Space or Enter on a
    keyboard, starts the spoken conversation.                                   */
@@ -2166,12 +2166,14 @@ function guessLang(){
   const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map(l => String(l).toLowerCase());
   return langs.some(l => l.startsWith("sw")) ? "sw" : "en";
 }
-function listenNow(){
+function listenNow(withWelcome){
   hideTapToTalk();
   if (!SR){ sayProblem(T[LANG || "en"].noSR); return; }
   if (!LANG) setLang(guessLang(), false);
   show("scrMain");
   Object.assign(CONV, { active:true, awaiting:null, silent:0, missed:0, langTries:0, needPress:false });
+  // On opening: a short welcome in English, then the beep. Speaking Kiswahili switches language.
+  if (withWelcome){ converse(T[LANG].welcome + (hasSaved() ? " " + HX[LANG].savedHint : "")); return; }
   if (hasSaved()){ converse(HX[LANG].savedHint); return; }   // spoken first, then the beep
   startListening(true);                                       // beep, then the microphone
 }
@@ -2182,7 +2184,7 @@ function showTapToTalk(){
   b.setAttribute("aria-label", "Tap anywhere to talk to SautiLume. Gusa popote kuzungumza na SautiLume.");
   b.style.cssText = "position:fixed;inset:0;z-index:50;width:100%;height:100%;border:0;background:#0d1117;color:#fff;font-size:2rem;font-weight:700;line-height:1.5;padding:24px";
   b.innerHTML = "Tap anywhere to talk<br>Gusa popote kuzungumza<br><span style='font-size:1rem;font-weight:400;opacity:.85'>You will hear a beep, then just speak. Private: nothing you say is stored.</span>";
-  b.onclick = () => { unlockSpeech(); listenNow(); };
+  b.onclick = () => { unlockSpeech(); listenNow(true); };
   document.body.appendChild(b);
   try{ b.focus(); }catch(e){}
 }
@@ -2203,7 +2205,7 @@ function saidInEnglish(ws){
   return en >= 2 && en > sw;
 }
 (function openAndTalk(){
-  if (LANG) setLang(LANG, false); else setLang(guessLang(), false);
+  setLang("en", false);   // always open in English; Kiswahili speech switches it
   show("scrMain");
   if (!SR){ showTapToTalk(); return; }
   // Try to beep straight away. If the browser blocks sound before a touch, show the tap screen.
@@ -2212,7 +2214,7 @@ function saidInEnglish(ws){
   try{
     const probe = new Audio(SILENT);
     const p = probe.play();
-    if (p && p.then) p.then(() => { if (decided) return; decided = true; speechUnlocked = true; listenNow(); }, blocked);
+    if (p && p.then) p.then(() => { if (decided) return; decided = true; speechUnlocked = true; listenNow(true); }, blocked);
     else blocked();
   }catch(e){ blocked(); }
   setTimeout(blocked, 1500);
