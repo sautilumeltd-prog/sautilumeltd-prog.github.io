@@ -112,7 +112,7 @@
   <section class="screen active" id="scrLang" aria-label="Language selection">
     <h1>Karibu · Welcome</h1>
     <p class="lead">I am your private health and education assistant. Everything you share with me is confidential. Press the big button once, then just talk. Bonyeza kitufe kikubwa mara moja, kisha zungumza tu.</p>
-    <button class="big-btn primary start" id="btnStart">Press to start<br>Bonyeza kuanza</button>
+    <button class="big-btn primary start" id="btnStart">Tap to start<br>Gusa kuanza</button>
     <div class="lang-row" aria-label="Or choose a language">
       <button class="big-btn" id="btnEN">English</button>
       <button class="big-btn" id="btnSW">Kiswahili</button>
@@ -158,7 +158,7 @@
 </main>
 
 <div class="mic-wrap" id="micWrap" style="display:none">
-  <button id="micBtn" aria-label="Press to ask your question by voice">PRESS<br>TO ASK</button>
+  <button id="micBtn" aria-label="Tap or shake the phone to talk">TAP OR<br>SHAKE</button>
 </div>
 
 <script>
@@ -210,7 +210,7 @@ const T = {
     listening: "I am listening...",
     thinking: "Please wait, I am finding the answer...",
     again: "You can ask another question when you are ready.",
-    micIdle: "PRESS<br>TO START",
+    micIdle: "TAP OR<br>SHAKE",
     micStop: "TAP TO<br>STOP",
     noSpeech: "I did not hear you. Please shake the phone or tap the screen and ask again.",
     emgOpened: "I have opened the emergency screen so you can call with one touch.",
@@ -263,7 +263,7 @@ const T = {
     listening: "Nasikiliza...",
     thinking: "Tafadhali subiri, natafuta jibu...",
     again: "Unaweza kuuliza swali lingine ukiwa tayari.",
-    micIdle: "BONYEZA<br>KUANZA",
+    micIdle: "GUSA AU<br>TIKISA",
     micStop: "GUSA<br>KUSIMAMISHA",
     noSpeech: "Sikukusikia. Tafadhali tikisa simu au gusa skrini na uulize tena.",
     emgOpened: "Nimefungua skrini ya dharura ili upige simu kwa mguso mmoja.",
@@ -2080,7 +2080,7 @@ function micState(state){
   else if (state === "thinking"){ b.classList.add("thinking"); b.innerHTML = "..."; b.setAttribute("aria-label","Finding your answer, please wait."); }
   else if (!SR){ b.innerHTML = L.micIdle; b.setAttribute("aria-label","This browser cannot listen. Press to hear which browsers can."); }
   else if (CONV.active){ b.innerHTML = L.micEnd; b.setAttribute("aria-label","Conversation on. Tap to end it."); }
-  else { b.innerHTML = L.micIdle; b.setAttribute("aria-label","Press once to start talking"); }
+  else { b.innerHTML = L.micIdle; b.setAttribute("aria-label","Tap anywhere or shake the phone to start talking"); }
 }
 function addBubble(text, who){
   const d = document.createElement("div");
