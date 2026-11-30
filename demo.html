@@ -1369,7 +1369,7 @@ function startListening(auto, again){
     const retried = autoRetry; autoRetry = false;
     if (CONV.active && (e.error === "no-speech" || e.error === "aborted")){ silence(); return; }
     // iPhones may only open the microphone after a tap: ask for one instead of looping
-    if (CONV.active && auto && !retried && (e.error === "not-allowed" || e.error === "service-not-allowed")){ CONV.needPress = true; converse(T[LANG].pressToContinue); return; }
+    if (CONV.active && auto && !retried && (e.error === "not-allowed" || e.error === "service-not-allowed")){ CONV.needPress = true; showTapToTalk(); converse(T[LANG].pressToContinue); return; }
     if (e.error === "language-not-supported" || e.error === "bad-grammar"){
       if (srLang[LANG] < SR_LANGS[LANG].length - 1){ srLang[LANG]++; autoRetry = true; startListening(); return; }
       if (CONV.active){ if (swToEnglish()) return; endConversation(T[LANG].langNoVoice); return; }
@@ -1414,7 +1414,7 @@ function startListening(auto, again){
     try{ r.start(); }
     catch(e){
       listening = false; handled = true; micState("idle");
-      if (CONV.active && auto){ autoRetry = false; CONV.needPress = true; converse(T[LANG].pressToContinue); return; }
+      if (CONV.active && auto){ autoRetry = false; CONV.needPress = true; showTapToTalk(); converse(T[LANG].pressToContinue); return; }
       sayProblem(autoRetry ? T[LANG].pressAgain : T[LANG].error); autoRetry = false;
     }
   };
@@ -1768,6 +1768,11 @@ function handleUtterance(text, alts){
     converse(ASK_LANG_AGAIN); return;
   }
   if (locationReply(text, alts)) return;
+  const switchTo = !crisisSaid(text) && CONV.awaiting !== "history" ? languageCommand(ws) : null;
+  if (switchTo){ addBubble(text, "user"); setLang(switchTo, false); converse(LANG_SWITCH[switchTo]); return; }
+  // Spoke the other language? Answer in it, and listen in it from now on
+  if (LANG === "en" && ((ws.length >= 3 && saidInSwahili(ws)) || (ws.length <= 3 && ws.some(w => SW_GREET.has(w))))) setLang("sw", false);
+  else if (ws.length >= 3 && LANG === "sw" && saidInEnglish(ws)) setLang("en", false);
   if (CONV.awaiting === "history"){
     CONV.awaiting = null; addBubble(text, "user");
     if (KEEP_RE.test(said) && !DELETE_RE.test(said)){ saveConversation(); count("history", { lang: LANG, choice: "keep" }); endConversation(HX[LANG].kept); return; }
@@ -1988,26 +1993,10 @@ async function handleQuestion(text, shown){
   }
   // Health and School are separate: in a conversation, an answer from the other
   // section is offered, not given ("Shall I move you to Health?").
-  const sec = best ? best.section || "health" : null;
-  if (best && CONV.active && sec !== "both"){
-    if (SECTION && sec !== SECTION){
-      Object.assign(CONV, { awaiting:"confirmMove", moveTo:sec, pending:text });
-      counted("section_offer", best.keys[0].trim());
-      deliver(sec === "health" ? T[LANG].moveToHealth : T[LANG].moveToSchool); return;
-    }
-    if (!SECTION){                                // no section chosen yet: the question chooses it
-      SECTION = sec; CONV.awaiting = null;
-      counted("library", best.keys[0].trim());
-      deliver((sec === "health" ? T[LANG].fromHealth : T[LANG].fromSchool) + " " + answerText(best, plain)); return;
-    }
-  }
+  // Hackathon (2026-11-30): no "health or school?" question. The question itself
+  // chooses the section, silently, and answers from either one.
+  if (best && CONV.active && (best.section || "health") !== "both") SECTION = best.section || "health";
   if (best){ counted("library", best.keys[0].trim()); deliver(answerText(best, plain)); }
-  else if (CONV.active && !SECTION && words(text).length <= 3){
-    // A word or two that is not health or school. Asking again and again kept the
-    // owner in a loop for minutes, so after two tries the question chooses instead.
-    if (++CONV.missed >= 2){ CONV.awaiting = null; deliver(T[LANG].justAsk); }
-    else { CONV.awaiting = "section"; deliver(T[LANG].notCaught); }
-  }
   else {
     counted("no_answer");
     deliver(T[LANG].noAnswer);
@@ -2113,7 +2102,7 @@ function setLang(lang, announce){
 }
 
 /* ---------- Wire up ---------- */
-$("btnStart").onclick = () => { unlockSpeech(); LANG = null; startConversation(true); };
+$("btnStart").onclick = () => { unlockSpeech(); listenNow(); };
 /* Hackathon feedback: people could not find the start button. A tap anywhere on
    the welcome screen (outside the language buttons), or Space or Enter on a
    keyboard, starts the spoken conversation.                                   */
@@ -2126,8 +2115,8 @@ document.addEventListener("keydown", e => {
     e.preventDefault(); $("btnStart").click();
   }
 });
-$("btnEN").onclick = () => { unlockSpeech(); setLang("en", false); startConversation(true); };
-$("btnSW").onclick = () => { unlockSpeech(); setLang("sw", false); startConversation(true); };
+$("btnEN").onclick = () => { unlockSpeech(); setLang("en", false); listenNow(); };
+$("btnSW").onclick = () => { unlockSpeech(); setLang("sw", false); listenNow(); };
 // One press starts talking; a press during the conversation ends it (or reopens
 // the microphone on phones that need a tap each time)
 $("micBtn").onclick = () => {
@@ -2136,7 +2125,7 @@ $("micBtn").onclick = () => {
     if (CONV.needPress){ CONV.needPress = false; startListening(false); return; }
     endConversation(T[LANG].goodbye); return;
   }
-  startConversation(false);
+  listenNow();
 };
 $("emgTop").onclick = () => { count("emergency_screen", { lang: LANG, how: "button" }); show("scrEmg"); speak(T[LANG || "en"].emgSpoken); };
 document.querySelectorAll('#scrEmg a[href^="tel:"]').forEach(a =>
@@ -2145,8 +2134,8 @@ $("emgBack").onclick = () => { stopSpeaking(); LANG ? show("scrMain") : show("sc
 $("exitTop").onclick = () => { count("quick_exit", { lang: LANG }); quickExit(); };
 $("settingsTop").onclick = () => { $("hfToken").value = HF_TOKEN; show("scrSettings"); };
 $("settingsBack").onclick = () => LANG ? show("scrMain") : show("scrLang");
-$("setEN").onclick = () => { unlockSpeech(); setLang("en", false); startConversation(true); };
-$("setSW").onclick = () => { unlockSpeech(); setLang("sw", false); startConversation(true); };
+$("setEN").onclick = () => { unlockSpeech(); setLang("en", false); listenNow(); };
+$("setSW").onclick = () => { unlockSpeech(); setLang("sw", false); listenNow(); };
 $("saveSettings").onclick = () => {
   HF_TOKEN = $("hfToken").value.trim();
   store("sl_hf", HF_TOKEN);
@@ -2167,8 +2156,67 @@ $("saveSettings").onclick = () => {
   }
 })();
 
-/* Returning user: language remembered locally, go straight to conversation */
-if (LANG){ setLang(LANG, false); }
+/* ---------- Open and talk (hackathon, 2026-11-30) ----------
+   Opening SautiLume beeps and listens straight away: no welcome speech, no
+   language question, no "health or school" question. Browsers only allow sound
+   and the microphone after the person has touched the page once, so where
+   that has not happened yet the whole screen is one big "tap anywhere to talk"
+   button. The language comes from the phone, then from what the person says. */
+function guessLang(){
+  const langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]).map(l => String(l).toLowerCase());
+  return langs.some(l => l.startsWith("sw")) ? "sw" : "en";
+}
+function listenNow(){
+  hideTapToTalk();
+  if (!SR){ sayProblem(T[LANG || "en"].noSR); return; }
+  if (!LANG) setLang(guessLang(), false);
+  show("scrMain");
+  Object.assign(CONV, { active:true, awaiting:null, silent:0, missed:0, langTries:0, needPress:false });
+  if (hasSaved()){ converse(HX[LANG].savedHint); return; }   // spoken first, then the beep
+  startListening(true);                                       // beep, then the microphone
+}
+function showTapToTalk(){
+  if ($("tapToTalk")) return;
+  const b = document.createElement("button");
+  b.id = "tapToTalk";
+  b.setAttribute("aria-label", "Tap anywhere to talk to SautiLume. Gusa popote kuzungumza na SautiLume.");
+  b.style.cssText = "position:fixed;inset:0;z-index:50;width:100%;height:100%;border:0;background:#0d1117;color:#fff;font-size:2rem;font-weight:700;line-height:1.5;padding:24px";
+  b.innerHTML = "Tap anywhere to talk<br>Gusa popote kuzungumza<br><span style='font-size:1rem;font-weight:400;opacity:.85'>You will hear a beep, then just speak. Private: nothing you say is stored.</span>";
+  b.onclick = () => { unlockSpeech(); listenNow(); };
+  document.body.appendChild(b);
+  try{ b.focus(); }catch(e){}
+}
+function hideTapToTalk(){ const b = $("tapToTalk"); if (b) b.remove(); }
+/* "Kiswahili" or "English" on its own switches language at any time */
+const SW_GREET = new Set(["habari","hujambo","jambo","mambo","niaje","shikamoo","asante","sasa","vipi","salama","karibu","nisaidie","naomba"]);
+const LANG_SWITCH = { en: "Okay, English. Ask your question.", sw: "Sawa, tuendelee kwa Kiswahili. Uliza swali lako." };
+function languageCommand(ws){
+  const rest = ws.filter(w => !FILLER.has(w) && !["in","speak","language","lugha","kwa","ongea","zungumza","sema"].includes(w));
+  if (rest.length !== 1) return null;
+  if (/^(kiswahili|swahili|kiswahilii)$/.test(rest[0])) return "sw";
+  if (/^(english|inglish|kiingereza)$/.test(rest[0])) return "en";
+  return null;
+}
+function saidInEnglish(ws){
+  const en = ws.filter(w => EN_WORDS.has(w)).length;
+  const sw = ws.filter(w => SW_WORDS.has(w) || /^(nime|nili|nita|wame|wali|wana|ku|hu)[a-z]{3,}/.test(w)).length;
+  return en >= 2 && en > sw;
+}
+(function openAndTalk(){
+  if (LANG) setLang(LANG, false); else setLang(guessLang(), false);
+  show("scrMain");
+  if (!SR){ showTapToTalk(); return; }
+  // Try to beep straight away. If the browser blocks sound before a touch, show the tap screen.
+  let decided = false;
+  const blocked = () => { if (decided) return; decided = true; showTapToTalk(); };
+  try{
+    const probe = new Audio(SILENT);
+    const p = probe.play();
+    if (p && p.then) p.then(() => { if (decided) return; decided = true; speechUnlocked = true; listenNow(); }, blocked);
+    else blocked();
+  }catch(e){ blocked(); }
+  setTimeout(blocked, 1500);
+})();
 </script>
 <script src="usage.js" defer></script>
 </body>
