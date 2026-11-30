@@ -2194,7 +2194,8 @@ function listenNow(withWelcome){
   show("scrMain");
   Object.assign(CONV, { active:true, awaiting:null, silent:0, missed:0, langTries:0, needPress:false });
   // On opening: a short welcome in English, then the beep. Speaking Kiswahili switches language.
-  if (withWelcome){ converse(T[LANG].welcome + (hasSaved() ? " " + HX[LANG].savedHint : "")); return; }
+  // The welcome plays once per visit; after a goodbye, a tap or shake goes straight to the beep
+  if (withWelcome && !window.__slWelcomed){ window.__slWelcomed = true; converse(T[LANG].welcome + (hasSaved() ? " " + HX[LANG].savedHint : "")); return; }
   if (hasSaved()){ converse(HX[LANG].savedHint); return; }   // spoken first, then the beep
   startListening(true);                                       // beep, then the microphone
 }
