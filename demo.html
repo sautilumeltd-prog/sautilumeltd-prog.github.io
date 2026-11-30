@@ -1128,18 +1128,46 @@ function hasVoiceFor(lang){
 }
 /* The recordings that say exactly this text, in order (a crisis reply is the
    reply followed by "I have opened the emergency screen…"), or null.       */
+/* Every answer and prompt has also been recorded in a Kenyan voice
+   (Microsoft Azure: en-KE Asilia, sw-KE Zuri), in audio/kb/<language>/<id>.mp3,
+   so it sounds the same, and Kenyan, in Chrome, Safari and on every phone.
+   KB_AUDIO lists the recorded ids with their length in seconds; an id is the
+   FNV-1a hash of the exact text. The founder's own recordings still come
+   first; a reply is spoken from recordings only if every part of it has one,
+   otherwise the device voice says all of it (so one reply never mixes voices
+   halfway through a sentence). Dynamic text (facility lists) uses the device. */
+const KB_AUDIO = {"en":{"000cf385":44.8,"004ac7cd":44.2,"00cc325d":50.8,"0187e193":34.7,"0252aae2":53.5,"03018b2e":20.3,"0605e1cb":43.7,"06850e40":4.6,"068736a8":72.3,"07810842":31.1,"082112d0":58.0,"08390669":48.9,"08457f16":51.8,"08a77915":41.4,"08cc623a":48.8,"08fd4e7f":47.8,"092fb64c":45.1,"09b4756c":23.9,"0aedf40d":68.4,"0bcdb1fd":27.1,"0c2c1ed4":55.8,"0c66e439":35.3,"0d170049":62.7,"0d1b7052":11.6,"0e70fdf0":25.9,"0f326fcc":25.1,"11205bde":42.6,"11b4f3f4":48.5,"1215481e":41.7,"127a4871":47.5,"163dba51":3.0,"16686633":49.4,"1692a7ac":52.0,"1752f3a0":62.6,"17f13f30":53.8,"1914c9b8":47.6,"1997d06b":4.1,"1ad6ce10":44.2,"1b308ca2":17.6,"1bb55acb":55.9,"1e647dd6":53.7,"1f761fc2":46.7,"1fb7a39e":30.1,"20be8c48":52.2,"218993b7":18.7,"22cd3d17":39.0,"233e6ae9":8.0,"242f401a":30.2,"26540a4f":51.8,"26920eb7":16.0,"272d1db3":51.7,"276e840c":38.8,"2837a45a":45.3,"28dba455":4.9,"28efe1e3":37.1,"293705c9":46.6,"2aff421b":34.5,"2bb8b2c5":40.5,"2be9b596":49.8,"2e03daee":51.5,"2e7d72e1":55.3,"2ea447a7":20.2,"2f8e81fb":3.1,"2f9a3f1a":51.9,"2fa2d591":43.3,"30c874cb":36.7,"32157a1e":56.3,"350d1d6b":35.2,"35522cbb":22.1,"35a85ed1":49.8,"366d7f57":45.6,"37b513c9":36.0,"37f35572":10.5,"39698f8b":67.4,"397c571f":16.8,"3a261718":49.2,"3b5bc2c9":47.6,"3b8a1a92":46.2,"3bd179f7":5.4,"3ce04a69":5.8,"40e083ef":26.9,"42ea2f1c":14.1,"431d8adc":57.4,"43664737":56.8,"455b6788":27.0,"45ac3015":75.7,"472392aa":10.2,"477cc888":35.2,"4af03699":3.1,"4b7f073f":42.0,"4b953c73":58.0,"4c57e29a":52.9,"4cc0ab03":64.4,"4cc80b10":50.5,"4d1f0eb7":52.5,"4d613b89":23.7,"4f191705":52.2,"4f40735d":52.3,"4f8986e4":46.6,"51b39f50":15.7,"535c0e28":20.4,"556fd54f":21.7,"55b8341d":23.4,"5613f68e":7.9,"570cf73e":30.2,"5867a683":26.1,"58b2180a":55.4,"5972b6dc":41.7,"59c320b0":37.5,"5a23f090":24.9,"5aa801f5":47.8,"5b795efd":55.0,"5c46902a":8.0,"5c8d7a2f":50.9,"5d0ab4f3":5.5,"5dbf1f3a":51.6,"5dce2aea":21.7,"5e040eaa":38.7,"602b8619":42.9,"61682562":27.4,"626f8b7c":58.5,"62813062":47.9,"67f0ac19":55.2,"681e720f":13.7,"68be6e4d":38.0,"6956a45e":18.3,"6d53e742":48.4,"6e611df0":57.2,"6eb026d1":54.2,"7138745d":37.0,"71e02953":50.5,"72b6f585":2.3,"73be497a":9.9,"742bbb54":53.4,"74df879f":29.3,"75f2301f":43.9,"7609e6ba":19.4,"763a5224":51.7,"7776a8c7":54.3,"78ee3747":34.8,"79c10bef":46.7,"7a39eb4a":58.9,"7c76eeab":9.0,"7d53da9e":53.9,"7d670896":32.1,"7f956154":78.2,"7f9caa6a":45.5,"80ad69b2":43.2,"80e83504":10.0,"813474b2":29.1,"81b97008":46.7,"822864b0":46.9,"828fa01c":64.0,"8323733b":7.5,"841f3e24":12.8,"859587b2":5.3,"85964ce2":12.5,"85c38e20":35.7,"86568e69":52.5,"87e431c7":5.5,"88a9e85f":42.2,"88afbdff":27.9,"88bd03bd":60.9,"8931fbaa":7.3,"89dddbc0":62.6,"91a83e54":32.6,"91c34fe1":43.5,"92b6133b":6.0,"95fd9532":49.5,"975ff9c0":59.0,"98f77ddd":50.0,"98fc9312":39.3,"99327970":90.5,"9b88e9dd":52.8,"9c66644f":2.3,"9e6bed3f":31.6,"a0084536":55.8,"a06d36bc":10.5,"a1f5aadc":30.7,"a2be2e1d":25.6,"a2ccda19":8.8,"a2e9a79f":35.9,"a38364e4":31.9,"a3ee48b0":53.0,"a4c18002":56.7,"a50688ae":47.1,"a5579287":10.0,"a64e517b":33.0,"a6581fdd":4.2,"a6704217":58.9,"a80f2530":50.4,"aa75d8de":29.1,"abda240e":49.6,"add7caec":54.5,"ae4f2317":3.6,"ae9e0cd2":26.5,"b105bd13":5.9,"b1db4b03":37.3,"b29ec717":2.0,"b3630939":57.6,"b54c0e78":50.9,"b716ab8a":59.7,"b8af6421":4.5,"bb211ef1":37.8,"bbcf5d77":29.0,"bdf1cd33":3.4,"be291a44":49.9,"bee72fe4":53.2,"c00f1632":54.0,"c0cb8256":42.0,"c129280e":46.8,"c3a4720f":5.4,"c48c8527":56.6,"c838eb16":52.5,"c8983c4a":45.2,"c8f4b60c":15.5,"c8f52a7c":7.3,"cb2e6e9d":55.9,"cd795c96":3.1,"cdc1826a":35.0,"cf5abb8b":44.7,"d03481ba":56.8,"d03fcae5":48.6,"d070e353":36.7,"d082ff65":8.0,"d0cbd09a":45.7,"d30e3ab5":5.3,"d3293516":62.4,"d4362145":48.6,"d4f4277f":26.5,"d6233819":49.9,"d7385c79":48.9,"d8889a16":56.3,"d957b3c3":4.2,"db29feb3":60.1,"db97e4af":53.0,"dbb0e43d":66.8,"dcdf21b9":9.7,"dd48b27b":48.0,"de02d4e2":48.9,"e0236255":37.4,"e0462e12":26.1,"e0c6e3cd":42.8,"e0d92821":3.6,"e23308bf":47.0,"e253332c":49.5,"e31c913c":23.8,"e44525e8":48.2,"e78de574":54.3,"e8ccbb5d":40.1,"e99cfe93":50.3,"ea27e428":32.9,"ec2a71e2":33.6,"ed5d901f":39.7,"edbc392b":50.5,"ede5e7bc":45.4,"eefd1456":56.4,"ef395469":52.8,"f18231d6":45.6,"f21e4449":46.7,"f2a55ec4":65.0,"f2f75b44":3.7,"f502142c":57.5,"f55eb3f5":33.2,"f56180cd":40.7,"f63ef0f4":31.9,"f6daa11b":51.9,"f817e72e":30.1,"f885626c":59.2,"f96cb3fc":50.7,"f9d012be":17.5,"f9dde159":46.9,"fb09874a":27.8,"fca97f52":53.9,"fcb78f9f":43.6,"fd16483f":47.6,"fd1fb949":26.4,"fedca73b":64.5},"sw":{"0013cad5":31.6,"0024c86f":3.0,"00def65c":59.0,"00fc523f":55.6,"01b39612":51.3,"023f1705":48.6,"02815960":9.3,"0408c70f":62.3,"040cac3d":42.4,"056bf66e":8.0,"05c72300":37.1,"05f90a39":50.5,"070b34c9":53.6,"075c8864":11.4,"07a2bcb8":2.3,"09060e51":65.9,"0b02e242":65.1,"0c1c00a2":63.1,"0dc23e4b":41.3,"0f91b843":29.9,"0fcef50b":23.7,"1072aee9":55.5,"118ed53d":7.1,"124d4c14":42.7,"1364f4a8":20.7,"174a02e5":55.4,"1752f749":77.7,"1919a87f":62.2,"1bb8a19f":47.7,"1bbbb3c4":50.5,"1d77a745":3.9,"2004bd2b":8.7,"213eef12":56.7,"218b2aea":51.6,"226cdcdd":61.3,"23b5c04c":44.1,"24804e9b":48.1,"24b358c1":32.3,"260f5c76":40.2,"27bb383a":61.1,"294ec108":55.7,"29a52caf":39.7,"2a9aeb8f":19.8,"2baf6a3f":71.7,"2d0513a8":4.1,"2df865b2":62.0,"3219a4c3":36.4,"3261ce3a":30.2,"346e263d":58.9,"35a02c56":56.6,"3651484e":54.6,"38843396":25.5,"38aa5cbf":68.3,"39dc4f52":19.7,"3a8f004d":49.0,"3ac1c208":59.9,"3b35aeb4":65.7,"3ca481cf":5.1,"3d244100":81.9,"3e2a0267":46.4,"3e86a15b":53.7,"3ea467ea":51.2,"41356a68":64.7,"41b76b83":60.6,"42a7bdd0":51.0,"46b679e3":57.3,"47ce3255":94.7,"47ee2da6":77.9,"480e34b2":47.5,"48884741":8.8,"4b1857d9":4.4,"4c16d9a6":61.5,"4c42d3f6":61.4,"4c9f3e96":51.6,"4d543dee":66.3,"4e0c54b8":45.4,"4f4e34eb":58.5,"50bf75ea":38.4,"533c47c4":54.0,"541437f1":53.7,"5736ce6a":60.8,"5818246a":11.4,"58715bc4":60.2,"5a49a070":20.2,"5a5843b5":8.7,"5a8cb43a":13.0,"5c080462":54.0,"5c3f3e57":68.7,"5f4d1803":53.1,"5fabeeb3":42.7,"5fb4f3c8":31.1,"607a86a8":50.9,"615d3aef":52.5,"627bfbdf":5.8,"62c28f5d":58.1,"62c40ba3":68.8,"643670c6":29.1,"64a4b958":64.6,"64e7e2ee":58.1,"656849d8":39.0,"65ff9e91":30.1,"6687fe34":2.5,"66e99e59":10.2,"67e25bff":55.7,"6801ee0a":70.3,"68274614":49.0,"6934c71f":5.7,"6a87b86d":63.4,"6ba162f9":65.6,"6c13a17a":5.3,"6d68be79":53.6,"6d7c8409":45.3,"6e508edc":10.0,"6f4960aa":5.5,"70d6eacc":18.0,"71c179aa":8.1,"729968bf":60.9,"731dd8dd":31.3,"7386147e":14.1,"7425ac24":45.9,"74cd692e":4.4,"77d02558":30.4,"78722f66":54.8,"7935f517":20.4,"796769ea":7.4,"7a45ec8c":37.5,"7a70145c":42.7,"7bdbb4be":57.6,"7bfa7c87":4.4,"7c0fb554":32.8,"7c280dd1":31.5,"7d63ab38":36.8,"7da10c4a":43.0,"7dbc48cf":51.7,"7effb6e1":63.8,"7f5a2057":41.6,"7fbdaaf8":5.5,"820d4224":55.1,"82732379":47.8,"82a40d17":56.7,"834e4116":28.2,"84e58129":17.4,"86f544d2":40.8,"87e27e47":66.2,"880ac3cd":38.9,"8a75453d":31.0,"8a91dedf":5.1,"8d21e3fa":59.0,"8d42e228":61.7,"8e1a242c":36.0,"8fc2ee02":54.4,"90331280":62.0,"90a972f1":49.2,"924ff6fa":68.3,"92e876e3":19.3,"965ced3c":52.7,"9846dd09":46.7,"9961daa9":42.0,"998f53c3":5.4,"99d095cd":57.0,"9be142c9":63.4,"9c354c03":33.4,"9c8124dc":51.7,"9ca1ccc5":52.8,"9f0a9a64":47.8,"9f5fd3b8":10.5,"a09d8207":36.2,"a0a5b3aa":61.8,"a0c6be45":55.5,"a1d572b8":20.3,"a212f358":52.9,"a3950c6e":51.1,"a458f0a2":53.5,"a4601b45":46.5,"a564e1a8":59.7,"a57dc0bb":2.9,"a5ba2f26":56.1,"a5ca629e":57.5,"a67adb1c":58.8,"a73942c6":55.6,"a83ce909":27.5,"aa111e17":20.1,"aa5dc9e8":42.8,"ac2cb672":50.1,"aca53847":30.8,"acab7bfb":51.3,"ad993bc1":43.6,"ad9dec0b":5.2,"aef17e8b":65.1,"aefa21bc":79.4,"af3e2a8d":27.6,"b00df09a":26.1,"b1b4f849":63.4,"b3a0bb3f":62.5,"b3b6e749":35.2,"b4004e3f":47.7,"b524742d":58.1,"b5955d84":32.7,"b6893f8d":3.9,"b68a464a":57.2,"b7392d4d":55.5,"b7c3f002":58.6,"bb4c9b8e":39.5,"bbb90693":65.8,"bc48aeab":10.7,"beaf3f39":54.6,"bf4caaf8":24.0,"c070a878":51.3,"c0c6654a":54.2,"c32ad763":2.8,"c32ddfc3":6.5,"c3c099a0":49.7,"c3f40523":54.1,"c41c6d5b":22.7,"c6f465c4":54.9,"c76a4eb2":5.6,"c7984f17":31.6,"c7c0eed5":13.5,"c8a19401":8.0,"c8b35e32":48.2,"ca839521":40.5,"cd44eb0d":37.1,"cf46be1f":60.9,"cf7a1c1c":50.8,"d02a06e4":48.6,"d0a1e15a":44.5,"d16095e7":59.5,"d1d03d1b":64.1,"d2ce62bc":39.3,"d4c4d430":14.9,"d5baa958":50.1,"d610ddb9":57.1,"d7a97a62":30.3,"d8613afa":18.5,"d96f1d18":29.1,"daae4778":26.2,"dac9a4ee":36.0,"db44fc7a":2.5,"dc573a39":76.6,"dcb303e7":51.3,"de54d632":72.9,"df304126":63.2,"e0f19e37":56.2,"e1ca58d5":50.4,"e38d5a81":49.1,"e3c9d115":46.8,"e3e74e57":59.5,"e5f90a41":50.8,"e5ffdcef":37.9,"e848feb1":50.2,"ed95f374":70.5,"ee316ca9":48.0,"ee48b9ff":5.4,"eec5d2ae":23.7,"ef4eb7f0":10.7,"f0d3f8de":16.5,"f0fb45ec":50.3,"f1f088e3":54.3,"f2c49063":36.1,"f44c2d1d":64.9,"f4e44703":73.3,"f547cfe6":62.4,"f6c4537f":51.3,"f8e422f3":47.2,"f9c61bac":54.1,"f9ed824a":35.0,"fa240e2a":42.4,"fa6affb5":23.6,"fa6fa531":34.9,"fb7b08d4":3.2,"fb928267":24.0,"fbf2e780":15.6,"fcc84e63":55.1,"fcd6faec":33.6,"fd052103":57.7,"ff1a5ee3":34.0,"ff54e3e1":30.5,"ff69951b":36.3}};
+const fnv1a = s => { let h = 0x811c9dc5; for (const ch of s){ h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0"); };
+const segmentCache = {};
+function recordedSegments(lang){
+  if (segmentCache[lang]) return segmentCache[lang];
+  const list = [], seen = new Set();
+  const rec = RECORDINGS[lang] || {};
+  for (const k of Object.keys(rec)) if (T[lang][k]) list.push({ text: T[lang][k], src: "audio/" + lang + "/" + k + ".mp3", d: rec[k].d, rank: rec[k].s === "older" ? 2 : 0, older: rec[k].s === "older" });
+  const kenyan = KB_AUDIO[lang] || {};
+  const addText = t => {
+    if (typeof t !== "string") return; t = t.trim(); if (t.length < 3 || seen.has(t)) return; seen.add(t);
+    const id = fnv1a(t); if (kenyan[id]) list.push({ text: t, src: "audio/kb/" + lang + "/" + id + ".mp3", d: kenyan[id], rank: 1 });
+  };
+  KB.forEach(k => addText(k[lang])); KB_EXTRAS.forEach(x => addText(x[lang]));
+  Object.values(T[lang]).forEach(addText);
+  if (typeof HX !== "undefined") Object.values(HX[lang]).forEach(addText);
+  list.sort((a, b) => b.text.length - a.text.length);
+  return segmentCache[lang] = list;
+}
 function recordedPlan(text){
-  const rec = LANG && RECORDINGS[LANG];
-  if (!rec || !PLAYER) return null;
-  const keys = Object.keys(rec).filter(k => T[LANG][k]).sort((a, b) => T[LANG][b].length - T[LANG][a].length);
+  if (!LANG || !PLAYER) return null;
+  const segs = recordedSegments(LANG);
   const plan = [];
   let rest = text.trim();
   while (rest){
-    const k = keys.find(k => rest === T[LANG][k] || rest.startsWith(T[LANG][k] + " "));
-    if (!k) return null;
-    if (rec[k].s === "older" && hasVoiceFor(LANG)) return null;   // the device voice says the newest advice
-    plan.push(k);
-    rest = rest.slice(T[LANG][k].length).trim();
+    const fits = segs.filter(g => rest === g.text || rest.startsWith(g.text + " "));
+    // The founder's voice first; her older wording only when the device has no voice for the language
+    const usable = fits.filter(g => !(g.older && hasVoiceFor(LANG)));
+    if (!usable.length) return null;
+    const pick = usable.sort((a, b) => a.rank - b.rank || b.text.length - a.text.length)[0];
+    plan.push(pick);
+    rest = rest.slice(pick.text.length).trim();
   }
   return plan.length ? plan : null;
 }
@@ -1162,7 +1190,7 @@ function speak(text, cb){
 }
 function playRecordings(plan, text, finish){
   const lang = LANG;
-  safetyTimer = setTimeout(finish, (plan.reduce((s, k) => s + RECORDINGS[lang][k].d, 0) + 6) * 1000);
+  safetyTimer = setTimeout(finish, (plan.reduce((s, g) => s + g.d, 0) + 6) * 1000);
   // A file that fails to load or play falls back to the device voice
   const fallback = () => {
     if (finishSpeech !== finish) return;
@@ -1176,7 +1204,7 @@ function playRecordings(plan, text, finish){
     if (i >= plan.length){ finish(); return; }
     PLAYER.onended = next;
     PLAYER.onerror = fallback;
-    PLAYER.src = "audio/" + lang + "/" + plan[i++] + ".mp3";
+    PLAYER.src = plan[i++].src;
     try{ const p = PLAYER.play(); if (p && p.catch) p.catch(fallback); }catch(e){ fallback(); }
   };
   next();
