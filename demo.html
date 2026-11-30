@@ -1972,9 +1972,11 @@ async function handleQuestion(text, shown){
   // 1f. Facilities: "clinics in Kitui" answers from the facility list; "near me" asks consent for location
   if (locationReply(text, null, true)) return;
   const namedCounty = countyIn(plain);
+  const saysWhereTheyAre = /\b(i am in|im in|i am at|i live in|i stay in|niko|nipo|naishi|ninaishi)\b/.test(plain) || NEAR_WORDS.some(w => plain.includes(w)) || /\b(nearest|near|closest|where|wapi)\b/.test(plain);
+  if (namedCounty && saysWhereTheyAre && libraryScore(text) < 3){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
   if (namedCounty && (placeAsked(plain) || Date.now() - LOC.askCounty < 120000)){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
   if (namedCounty && placeAsked(plain)){ counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
-  if (wantsNearby(plain)){ counted("facilities_near_me"); askLocation(); return; }
+  if (wantsNearby(plain) || (NEAR_WORDS.concat(["nearest","closest"]).some(w => plain.includes(w)) && libraryScore(text) === 0)){ counted("facilities_near_me"); askLocation(); return; }
   // 2. Try the Gemma AI brain when a token is configured
   if (HF_TOKEN){
     try{
