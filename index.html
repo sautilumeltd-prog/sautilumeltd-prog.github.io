@@ -597,6 +597,51 @@
     .demo-cta, .demo-cta::after { animation: none; }
     html { scroll-behavior: auto; }
   }
+
+  /* ===== round 2: lively ===== */
+  .hero { background: radial-gradient(1000px 420px at 85% -10%, rgba(43,197,234,0.22), transparent 60%), radial-gradient(800px 380px at -10% 110%, rgba(166,206,57,0.2), transparent 60%), #fff; }
+  .hero h1 { background: linear-gradient(95deg, #1B2A5A 20%, #0A6F8C 60%, #7c3aed); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .show { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 3 / 2; box-shadow: 0 24px 50px -24px rgba(27,42,90,0.55); background: #dfe9f3; }
+  .show-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; }
+  .show-slide.on { opacity: 1; }
+  .show-slide img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; }
+  .show-slide span { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 16px 12px; color: #fff; font-weight: 700; font-size: 0.95rem; background: linear-gradient(transparent, rgba(15,26,61,0.85)); }
+  .show-slide img { object-position: center 35%; }
+  .steps4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 10px; }
+  .steps4 > div { background: var(--bg-soft); border-radius: 16px; padding: 18px 16px; }
+  .steps4 .ico { display: flex; width: 56px; height: 56px; border-radius: 18px; align-items: center; justify-content: center; margin-bottom: 12px; box-shadow: 0 10px 18px -8px rgba(27,42,90,0.45); transform: rotate(-4deg); }
+  .steps4 > div:nth-child(even) .ico { transform: rotate(4deg); }
+  .steps4 strong { display: block; font-size: 1.1rem; margin-bottom: 4px; }
+  .steps4 span:not(.ico) { color: var(--muted); font-size: 0.93rem; }
+  .app-band { background: linear-gradient(135deg, #0f1a3d, #1B2A5A 55%, #0A6F8C); color: #fff; overflow: hidden; }
+  .app-band .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+  .app-band h2 { color: #fff; margin: 6px 0 10px; }
+  .app-band p { color: #d6e4ff; margin: 0 0 18px; max-width: 460px; }
+  .app-band .btn.cyan { background: linear-gradient(90deg, #2BC5EA, #A6CE39); color: #0f1a3d; border: 0; font-weight: 800; }
+  .phones { display: flex; justify-content: center; gap: 18px; padding: 8px 0; }
+  .phone { margin: 0; width: 190px; border-radius: 28px; border: 6px solid #0b1230; background: #0b1230; box-shadow: 0 24px 50px -16px rgba(0,0,0,0.6); overflow: hidden; transform: rotate(-3deg); }
+  .phone.second { transform: rotate(3deg) translateY(18px); }
+  .phone img { display: block; width: 100%; height: auto; }
+  .pair { display: grid; grid-template-columns: 0.7fr 1.5fr; gap: 14px; align-items: start; }
+  .pair .gal img { height: 340px; }
+  .gal.contain img { object-fit: contain; background: linear-gradient(135deg, #f4f8fb, #e6eef7); }
+  .photo-band { position: relative; padding: 90px 0; text-align: center; color: #fff; background: linear-gradient(rgba(15,26,61,0.62), rgba(15,26,61,0.72)), url("images/cocreation-school.jpg") center / cover fixed; }
+  .photo-band h2 { color: #fff; max-width: 780px; margin: 0 auto 10px; text-shadow: 0 2px 12px rgba(0,0,0,0.4); }
+  .photo-band p { margin: 0; color: #e6f0ff; font-size: 1.1rem; }
+  .story { grid-template-columns: repeat(5, 1fr); }
+  .story li:nth-child(1) { border-top-color: #e11d74; } .story li:nth-child(2) { border-top-color: #7c3aed; }
+  .need .num { background: linear-gradient(90deg, var(--navy), #0A6F8C); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-band { background: linear-gradient(100deg, #0f1a3d, #1B2A5A 50%, #0A6F8C); }
+  @media (max-width: 860px) {
+    .steps4 { grid-template-columns: 1fr 1fr; }
+    .app-band .wrap { grid-template-columns: 1fr; }
+    .pair .gal img { height: 260px; }
+    .story { grid-template-columns: 1fr 1fr; }
+    .photo-band { background-attachment: scroll; padding: 60px 0; }
+    .hero-photo { display: block; }
+  }
+  @media (max-width: 520px) { .steps4 { grid-template-columns: 1fr 1fr; gap: 10px; } .steps4 > div { padding: 12px; } .steps4 span:not(.ico) { font-size: 0.85rem; } .story { grid-template-columns: 1fr; } .phone { width: 150px; } .pair { grid-template-columns: 0.8fr 1.4fr; gap: 8px; } .pair .gal img { height: 200px; } }
+  @media (prefers-reduced-motion: reduce) { .show-slide { transition: none; } }
 </style>
 </head>
 <body>
@@ -643,8 +688,12 @@
         </div>
       </div>
       <figure class="hero-photo">
-        <img src="images/cocreation-cake.jpg" width="1500" height="846" alt="Staff and visitors, including a blind man with a white cane, cutting a cake together at Kitui Comprehensive School for the Visually Impaired. A learner's face is blurred for privacy.">
-        <figcaption>Co-creating with the community at Kitui Comprehensive School for the Visually Impaired.</figcaption>
+        <div class="show" data-show>
+          <div class="show-slide on"><img src="images/worldsight-2026.jpg" width="1500" height="846" alt="Staff and learners, including a blind man with a white cane, cutting a cake together for World Sight Day 2026. A learner's face is blurred."><span>Celebrating World Sight Day 2026.</span></div>
+          <div class="show-slide"><img src="images/cocreation-lab.jpg" width="1500" height="1031" alt="Learners at computers wearing headphones while a teacher and visitors look on at Kitui Comprehensive School for the Visually Impaired. Learners' faces are blurred."><span>Co-creating with the community at Kitui Comprehensive School for the Visually Impaired.</span></div>
+          <div class="show-slide"><img src="images/cocreation-cake.jpg" width="1500" height="846" alt="Staff and visitors, including a blind man with a white cane, cutting a cake together. A learner's face is blurred."><span>Cutting the cake together with the school.</span></div>
+        </div>
+        
       </figure>
     </div>
   </section>
@@ -667,10 +716,25 @@
         <h2>Most health and learning information still assumes you can read a page or a screen.</h2>
       </div>
       <div class="need-grid">
-        <div class="need"><div class="num">26.3M</div><p>people with visual impairment in the WHO African Region, 5.9 million of them blind. <a href="https://www.afro.who.int/health-topics/eye-health" target="_blank" rel="noopener">WHO Africa</a></p></div>
+        <div class="need"><div class="num">110M</div><p>people live with vision loss in Sub-Saharan Africa, and 5.1 million of them are blind. <a href="https://iapb.org/learn/vision-atlas/magnitude-and-projections/gbd-super-regions/sub-saharan-africa" target="_blank" rel="noopener">IAPB Vision Atlas, 2020</a></p></div>
         <div class="need"><div class="num">42%</div><p>less likely to have basic reading and numeracy skills: children with disabilities, compared with their peers. <a href="https://www.unicef.org/press-releases/nearly-240-million-children-disabilities-around-world-unicefs-most-comprehensive" target="_blank" rel="noopener">UNICEF, 2021</a></p></div>
         <div class="need"><div class="num">&lt;10%</div><p>of published books are ever made in formats blind readers can use. <a href="https://www.undp.org/asia-pacific/blog/major-steps-being-taken-end-book-famine" target="_blank" rel="noopener">World Blind Union, via UNDP</a></p></div>
-        <div class="need"><div class="num">Up to 3&times;</div><p>more likely to face violence, including rape and sexual assault: women with disabilities. <a href="https://time.com/3734961/women-with-disabilities-three-times-as-likely-to-be-raped-human-rights-watch/" target="_blank" rel="noopener">Human Rights Watch, via TIME</a></p></div>
+        <div class="need"><div class="num">Up to 3&times;</div><p>higher risk of sexual violence for women with disabilities than for other women. <a href="https://time.com/3734961/women-with-disabilities-three-times-as-likely-to-be-raped-human-rights-watch/" target="_blank" rel="noopener">Human Rights Watch, via TIME</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-band" id="app">
+    <div class="wrap">
+      <div class="app-copy">
+        <div class="eyebrow" style="color:#A6CE39">See the app</div>
+        <h2>Big letters. One big button.</h2>
+        <p>Made for people with low vision or no vision. A huge welcome, high contrast, and a red button that turns on the microphone the moment you tap or shake.</p>
+        <a class="btn cyan" href="demo.html" target="_blank" rel="noopener">Open the app</a>
+      </div>
+      <div class="phones" aria-label="Screenshots of the SautiLume app">
+        <figure class="phone"><img src="images/app-welcome.jpg" width="780" height="1560" loading="lazy" alt="SautiLume app welcome screen with Karibu and Welcome in big letters and a large Tap to start button."></figure>
+        <figure class="phone second"><img src="images/app-listening.jpg" width="780" height="1560" loading="lazy" alt="SautiLume app with a very large red Tap or Shake button across the bottom of the screen."></figure>
       </div>
     </div>
   </section>
@@ -682,10 +746,11 @@
         <h2>Four quick things to know. Swipe or tap the arrows.</h2>
       </div>
       <div class="deck"><div class="slider " data-slider role="region" aria-roledescription="carousel" aria-label="How SautiLume works"><div class="track" tabindex="0"><div class="slide" role="group" aria-roledescription="slide" aria-label="1 of 4"><div class="lite"><h3>Tap or shake, then talk.</h3>
-   <div class="steps3">
-     <div><span class="n">1</span><strong>Tap or shake</strong><span>One very large button, or shake your phone. No login, no typing.</span></div>
-     <div><span class="n">2</span><strong>Ask out loud</strong><span>Say health or school, in English or Kiswahili. A chime tells you it is your turn.</span></div>
-     <div><span class="n">3</span><strong>Hear a clear answer</strong><span>Spoken back in plain language, with real referrals when you need care.</span></div>
+   <div class="steps4">
+     <div><span class="ico" style="background:linear-gradient(135deg,#7c3aed,#2563eb)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M12 10V8.5a1.5 1.5 0 0 1 3 0V11"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.7L9 15"/></svg></span><strong>Tap</strong><span>One very large button. No login, no typing.</span></div>
+     <div><span class="ico" style="background:linear-gradient(135deg,#e11d74,#f97316)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8l-2 4 2 4M20 8l2 4-2 4"/></svg></span><strong>Or shake</strong><span>Shake your phone to start. No need to find anything on screen.</span></div>
+     <div><span class="ico" style="background:linear-gradient(135deg,#0ea5e9,#2BC5EA)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></span><strong>Ask out loud</strong><span>Health or school, in English or Kiswahili. A chime says it is your turn.</span></div>
+     <div><span class="ico" style="background:linear-gradient(135deg,#65a30d,#A6CE39)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><strong>Hear the answer</strong><span>Spoken in plain language, with real referrals when you need care.</span></div>
    </div></div></div><div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4"><div class="tint"><h3>Ask about almost anything you are curious or worried about.</h3>
    <div class="chips">
      <span class="chip">Family planning</span><span class="chip">Periods and menstrual health</span><span class="chip">HIV, PrEP and PEP</span>
@@ -707,15 +772,20 @@
         <h2>We build with blind and visually impaired people, not just for them.</h2>
         <p>Blind learners, teachers and caregivers test every feature and shape what SautiLume says.</p>
       </div>
-      <div class="slider peek" data-slider role="region" aria-roledescription="carousel" aria-label="Photos from visits to the school"><div class="track" tabindex="0"><div class="slide" role="group" aria-roledescription="slide" aria-label="1 of 4"><figure class="gal"><img src="images/cocreation-talk.jpg" width="1200" height="1078" loading="lazy" alt="Dr. Wanjirũ Kigathi talking with learners seated on benches at Kitui Comprehensive School for the Visually Impaired. Learners' faces are blurred."><figcaption>Listening first: learners shape what SautiLume answers.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4"><figure class="gal"><img src="images/cocreation-school.jpg" width="1500" height="846" loading="lazy" alt="Staff and learners outside the Kitui Comprehensive School for the Visually Impaired sign, holding bags. Learners' faces are blurred."><figcaption>With staff and learners at Kitui Comprehensive School for the Visually Impaired.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4"><figure class="gal"><img src="images/cocreation-gifts.jpg" width="1200" height="1095" loading="lazy" alt="Dr. Wanjirũ Kigathi with school staff handing over gift bags at the school."><figcaption>Visiting with the school team.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4"><figure class="gal"><img src="images/cocreation-listen.jpg" width="1200" height="936" loading="lazy" alt="Learners standing in a group with a blind adult and teachers during a visit. Learners' faces are blurred."><figcaption>Learners, teachers and blind adults in the same room, testing and talking.</figcaption></figure></div></div><div class="s-ui"><button type="button" class="s-btn s-prev" aria-label="Previous">&#8249;</button><div class="dots"></div><button type="button" class="s-btn s-next" aria-label="Next">&#8250;</button></div></div>
+      <div class="slider peek" data-slider role="region" aria-roledescription="carousel" aria-label="Photos from visits to the school"><div class="track" tabindex="0"><div class="slide" role="group" aria-roledescription="slide" aria-label="1 of 6"><div class="pair"><figure class="gal contain"><img src="images/worldsight-2025.jpg" width="722" height="1280" loading="lazy" alt="Two cakes iced with the words World Sight Day 2025."><figcaption>Celebrating World Sight Day 2025.</figcaption></figure><figure class="gal"><img src="images/worldsight-2026.jpg" width="1500" height="846" loading="lazy" alt="Staff and learners, including a blind man with a white cane, cutting a cake for World Sight Day 2026. A learner's face is blurred."><figcaption>Celebrating World Sight Day 2026.</figcaption></figure></div></div><div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 6"><figure class="gal"><img src="images/cocreation-lab.jpg" width="1500" height="1031" loading="lazy" alt="Learners at computers wearing headphones while teachers look on. Learners' faces are blurred."><figcaption>Co-creating with the community at Kitui Comprehensive School for the Visually Impaired.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 6"><figure class="gal"><img src="images/class-of-2026-cake.jpg" width="1200" height="960" loading="lazy" alt="A cake iced with the words Class of 2026."><figcaption>Celebrating the Class of 2026 at Kitui Comprehensive School for the Visually Impaired.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 6"><figure class="gal"><img src="images/cocreation-talk.jpg" width="1200" height="1078" loading="lazy" alt="Dr. Wanjirũ Kigathi talking with learners seated on benches. Learners' faces are blurred."><figcaption>Listening first: learners shape what SautiLume answers.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="5 of 6"><figure class="gal"><img src="images/cocreation-school.jpg" width="1500" height="846" loading="lazy" alt="Staff and learners outside the Kitui Comprehensive School for the Visually Impaired sign. Learners' faces are blurred."><figcaption>With staff and learners at the school.</figcaption></figure></div><div class="slide" role="group" aria-roledescription="slide" aria-label="6 of 6"><figure class="gal"><img src="images/cocreation-gifts.jpg" width="1200" height="1095" loading="lazy" alt="Dr. Wanjirũ Kigathi with school staff handing over gift bags."><figcaption>Visiting with the school team.</figcaption></figure></div></div><div class="s-ui"><button type="button" class="s-btn s-prev" aria-label="Previous">&#8249;</button><div class="dots"></div><button type="button" class="s-btn s-next" aria-label="Next">&#8250;</button></div></div>
       <p class="privacy-line">Learners' faces are blurred to protect their privacy.</p>
       <ol class="story" aria-label="SautiLume timeline" style="margin-top:26px;">
+        <li><div class="when">10 years</div><p>Working as a Kenyan doctor in public health facilities.</p></li>
         <li><div class="when">20+ years</div><p>Volunteering in schools for the blind, where the idea began.</p></li>
         <li><div class="when">October 2025</div><p>The work becomes a digital voice platform, in English and Kiswahili.</p></li>
         <li><div class="when">2026</div><p>Tested and built with 300+ users in Kitui, Nairobi and Kiambu.</p></li>
         <li><div class="when">3 December 2026</div><p>First runner-up at the Africa Young Innovators for Health Award.</p></li>
       </ol>
     </div>
+  </section>
+
+  <section class="photo-band" id="together" aria-label="Built with the community">
+    <div class="wrap"><h2>Built with blind and visually impaired people, not just for them.</h2><p>Every feature is tested by the people who use it.</p></div>
   </section>
 
   <section class="soft" id="team">
@@ -726,7 +796,7 @@
       </div>
       <div class="slider " data-slider role="region" aria-roledescription="carousel" aria-label="Meet the team"><div class="track" tabindex="0"><div class="slide" role="group" aria-roledescription="slide" aria-label="1 of 4"><article class="tcard"><img src="founder.jpg" alt="Dr. Wanjirũ Kigathi" width="560" height="560" loading="lazy"><div>
    <h3>Dr. Wanjirũ Kigathi</h3><div class="role">Founder and CEO</div>
-   <p>Health economist, digital health and AI specialist, with more than a decade shaping Africa's health systems. She holds an MSc in Health Economics and Policy (University of Nairobi) and an MSc in Global Health (Liverpool School of Tropical Medicine, Commonwealth Scholar), and has volunteered in schools for the blind for more than 20 years.</p>
+   <p>She holds an MSc in Global Health (Liverpool School of Tropical Medicine, Commonwealth Scholar) and an MSc in Health Economics and Policy (University of Nairobi). A Kenyan doctor with 10 years in public health facilities, she is a health economist and a digital health and AI specialist, and has volunteered in schools for the blind for more than 20 years.</p>
    <ul>
      <li><strong>Policy.</strong> Africa CDC and IGAD health data governance, and Kenya's Digital Health Act 2023.</li>
      <li><strong>Kitui County.</strong> Digitised the medicine supply chain across 43 facilities, and leads digital transformation at Kitui County Referral Hospital.</li>
@@ -1015,6 +1085,11 @@
     update();
   });
 })();
+</script>
+<script>
+(function(){var r=document.querySelector("[data-show]");if(!r)return;var sl=r.querySelectorAll(".show-slide"),i=0;
+if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+setInterval(function(){sl[i].classList.remove("on");i=(i+1)%sl.length;sl[i].classList.add("on");},4500);})();
 </script>
 <script src="consent.js" defer></script>
 <script src="usage.js" defer></script>
