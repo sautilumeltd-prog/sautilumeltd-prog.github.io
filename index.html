@@ -41,7 +41,12 @@
     {"@type": "Question", "name": "Can I use SautiLume on an iPhone or an Android phone?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The voice demo works in Chrome, Microsoft Edge, Safari and Samsung Internet, on Android phones, iPhones, iPads and computers. Press the big button once, then just talk: after each chime it is your turn, you can say health or school, and you say goodbye when you are done. Firefox cannot listen to voices yet, so please use one of the other browsers. To keep SautiLume on your phone like an app: on an iPhone, open the demo in Safari, tap Share, then Add to Home Screen; on Android, open the demo in Chrome, tap the menu, then Add to Home screen or Install app. Our Android app is in testing with pilot schools, and an iPhone app is planned."}},
     {"@type": "Question", "name": "How does SautiLume work with schools?", "acceptedAnswer": {"@type": "Answer", "text": "We work alongside teachers, guidance and counselling departments and school health programmes, never around them. Before any activity with learners, we obtain written permission from the school and consent from parents or guardians, and learners are asked in a format they can access, such as Braille, large print or audio. We do not record learners or keep notes that identify them."}},
     {"@type": "Question", "name": "Is SautiLume free of charge?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. SautiLume is free of charge for all users. Our plan is to sustain the platform through institutional licensing with health, education, and disability-focused partners."}},
-    {"@type": "Question", "name": "Does SautiLume replace a doctor, a health facility or a teacher?", "acceptedAnswer": {"@type": "Answer", "text": "No. SautiLume gives verified information and, when needed, verified referrals to real public and private health facilities, mental health support, counselling, and pharmacies. Its learning features support teachers and the curriculum; they do not replace them. It never invents a phone number, a diagnosis, or a fact."}}
+    {"@type": "Question", "name": "Does SautiLume replace a doctor, a health facility or a teacher?", "acceptedAnswer": {"@type": "Answer", "text": "No. SautiLume gives verified information and, when needed, verified referrals to real public and private health facilities, mental health support, counselling, and pharmacies. Its learning features support teachers and the curriculum; they do not replace them. It never invents a phone number, a diagnosis, or a fact."}},
+    {"@type": "Question", "name": "Has SautiLume won any recognition?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In December 2026, SautiLume was first runner-up at the final of the Africa Young Innovators for Health Award, held in Conakry and focused on family planning and AI."}},
+    {"@type": "Question", "name": "Which languages does SautiLume speak?", "acceptedAnswer": {"@type": "Answer", "text": "English and Kiswahili today, with Kenyan voices. Kikamba and Dholuo are planned next."}},
+    {"@type": "Question", "name": "Can people who cannot touch a screen use SautiLume?", "acceptedAnswer": {"@type": "Answer", "text": "Today you can tap anywhere on the screen or shake your phone to start talking. We are planning tests of fully hands-free use, with people who cannot touch a screen, including people with no fingers or arms, using phone voice control such as Voice Access on Android and Voice Control on iPhone. We will design it together with them."}},
+    {"@type": "Question", "name": "What if I do not have a smartphone?", "acceptedAnswer": {"@type": "Answer", "text": "Today the demo needs a phone or computer with a browser. A voice service for basic phones is planned: you dial a USSD code and get a free call back that speaks to you."}},
+    {"@type": "Question", "name": "How can my organisation partner with SautiLume?", "acceptedAnswer": {"@type": "Answer", "text": "We welcome governments, NGOs, disability organisations, schools, health facilities, pharmacies, eye hospitals and funders. Organisations that serve blind and visually impaired people can license SautiLume to be found in the app and to receive anonymous reports on what people need. SautiLume stays free of charge for users, and we never sell user data. Please use the contact form or email sautilumeltd@gmail.com."}}
   ]
 }
 </script>
@@ -139,7 +144,7 @@
   .hero-visual .quote { font-size: 1.15rem; font-weight: 600; color: #fff; margin-top: 10px; }
 
   .stat-strip {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px;
     border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
     padding: 40px 0;
   }
@@ -356,6 +361,53 @@
   .form-privacy a { color: #cfe0ff; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+  /* Award badge, story timeline, topics, evidence, get involved, text-size button */
+  .award-badge {
+    display: inline-flex; align-items: center; gap: 12px; margin: 26px 0 0; padding: 12px 18px;
+    border: 2px solid var(--green); border-radius: 14px; background: #f6fbe9; max-width: 560px;
+  }
+  .award-badge .medal { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--green); color: var(--navy); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+  .award-badge p { margin: 0; font-size: 0.95rem; color: var(--navy); line-height: 1.4; }
+  .award-badge strong { display: block; }
+
+  .timeline { list-style: none; padding: 0; margin: 28px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .timeline li { background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--cyan); border-radius: 14px; padding: 18px 18px 20px; }
+  .timeline li:last-child { border-top-color: var(--green); }
+  .timeline .when { font-weight: 800; color: var(--navy); font-size: 1.05rem; margin-bottom: 6px; }
+  .timeline p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+  .topic-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; }
+  .topic { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+  .topic h3 { font-size: 1rem; margin: 0 0 6px; }
+  .topic p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+  .topic-note { color: var(--muted); font-size: 0.92rem; margin: 22px 0 0; max-width: 760px; }
+
+  .evidence { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 28px; margin-top: 28px; align-items: stretch; }
+  .evidence .big { background: linear-gradient(135deg, var(--navy), #0f1a3d); color: #fff; border-radius: 18px; padding: 30px; }
+  .evidence .big .num { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; background: linear-gradient(90deg, var(--cyan), var(--green)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .evidence .big p { margin: 12px 0 0; color: #cfe0ff; font-size: 0.98rem; }
+  .evidence .why { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 28px 30px; }
+  .evidence .why h3 { margin: 0 0 10px; font-size: 1.25rem; }
+  .evidence .why p { color: var(--muted); margin: 0 0 12px; font-size: 1rem; }
+  .evidence .why p:last-child { margin-bottom: 0; }
+
+  .involve-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 28px; }
+  .involve { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .involve h3 { margin: 0; font-size: 1.12rem; }
+  .involve p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+  .involve .btn { align-self: flex-start; margin-top: auto; }
+  .involve-note { margin: 22px 0 0; font-weight: 700; color: var(--navy); }
+
+  .team-intro { max-width: 760px; margin: 6px 0 4px; color: var(--muted); font-size: 1.05rem; }
+  .team-intro strong { color: var(--navy); }
+  .text-size {
+    font: inherit; font-weight: 700; font-size: 0.92rem; color: var(--navy); background: #fff;
+    border: 2px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  }
+  .text-size[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+  html.large-text { font-size: 125%; }
+  .btn:focus-visible, .text-size:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+
   @media (max-width: 860px) {
     .menu-toggle { display: flex; }
     nav.links {
@@ -388,6 +440,14 @@
     .contact-form { padding: 24px 20px; }
     h1 { font-size: 2.1rem !important; }
     .foot-legal { flex-direction: column; align-items: flex-start; }
+    .timeline { grid-template-columns: 1fr 1fr; }
+    .topic-grid { grid-template-columns: 1fr 1fr; }
+    .evidence { grid-template-columns: 1fr; }
+    .involve-grid { grid-template-columns: 1fr; }
+    .stat-strip .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 520px) {
+    .timeline, .topic-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -402,9 +462,11 @@
     <nav class="links" id="navLinks" aria-label="Primary">
       <a href="#mission">About</a>
       <a href="#how">How It Works</a>
+      <a href="#progress">Progress</a>
       <a href="#team">Team</a>
-      <a href="#contact">Contact</a>
+      <a href="#involve">Get Involved</a>
       <a href="#faq">FAQ</a>
+      <button type="button" class="text-size" id="textSize" aria-pressed="false" aria-label="Larger text">A+</button>
     </nav>
     <a class="btn primary" href="#contact">Get in Touch</a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
@@ -426,6 +488,10 @@
           <a class="btn primary" href="demo.html" target="_blank" rel="noopener">Try the Live Demo ↗</a>
           <a class="btn cyan" href="#contact">Partner With Us</a>
         </div>
+        <div class="award-badge">
+          <span class="medal" aria-hidden="true">2nd</span>
+          <p><strong>First runner-up, Africa Young Innovators for Health Award 2026</strong>Family planning and AI, final held in Conakry, 3 December 2026.</p>
+        </div>
       </div>
       <div class="hero-visual" role="img" aria-label="Illustration of a voice waveform representing SautiLume's voice interface">
         <div class="waveform" aria-hidden="true">
@@ -444,11 +510,27 @@
     <div class="wrap">
       <div class="stat-strip">
         <div class="stat"><div class="num">1,000+</div><div class="label">Hrs user testing</div></div>
+        <div class="stat"><div class="num">300+</div><div class="label">Blind and visually impaired testers</div></div>
         <div class="stat"><div class="num">3</div><div class="label">Pilot counties, Kenya</div></div>
         <div class="stat"><div class="num">26.3M</div><div class="label">Visually impaired in Africa*</div></div>
         <div class="stat"><div class="num">Zero</div><div class="label">Conversations stored</div></div>
       </div>
       <p class="stat-source">*People with visual impairment across the WHO African Region, including 5.9 million who are blind. Source: <a href="https://www.afro.who.int/health-topics/eye-health" target="_blank" rel="noopener">WHO Regional Office for Africa</a>.</p>
+    </div>
+  </section>
+
+
+  <section id="progress">
+    <div class="wrap">
+      <div class="eyebrow">Our story so far</div>
+      <h2>From volunteering in schools for the blind to a voice assistant people can try today.</h2>
+      <p class="lede">SautiLume began as volunteer work. Dr. Wanjirũ Kigathi noticed a huge information gap among people who are blind or visually impaired. Braille helped, but it could not reach everyone, so the work became a voice platform that answers privately, out loud.</p>
+      <ol class="timeline" aria-label="SautiLume timeline">
+        <li><div class="when">2019</div><p>Volunteer work in schools for the blind begins, and the idea for SautiLume takes shape.</p></li>
+        <li><div class="when">September 2024</div><p>The work becomes a digital voice platform, in English and Kiswahili.</p></li>
+        <li><div class="when">2026</div><p>Tested with more than 300 blind and visually impaired users in Kitui, Nairobi and Kiambu, and built together with them.</p></li>
+        <li><div class="when">3 December 2026</div><p>First runner-up at the Africa Young Innovators for Health Award final in Conakry, for family planning and AI.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -494,9 +576,9 @@
   <section class="soft" id="how">
     <div class="wrap">
       <div class="eyebrow">How it works</div>
-      <h2>Press once, then just talk.</h2>
+      <h2>Tap or shake once, then just talk.</h2>
       <div class="steps">
-        <div class="step"><span class="step-num">1</span><h3>Press and speak</h3><p>One big button. A chime tells you it's your turn. No login and no typing.</p></div>
+        <div class="step"><span class="step-num">1</span><h3>Tap or shake, then speak</h3><p>One very large button, or just shake your phone. A chime tells you it's your turn. No login and no typing.</p></div>
         <div class="step"><span class="step-num">2</span><h3>Hear a verified answer</h3><p>In English or Kiswahili, from a library reviewed by health professionals and special needs educators.</p></div>
         <div class="step"><span class="step-num">3</span><h3>Get real help</h3><p>Verified helplines and services only. SautiLume never invents a number or a facility.</p></div>
         <div class="step"><span class="step-num">4</span><h3>Then it forgets</h3><p>Say goodbye, and nothing is left behind on the device.</p></div>
@@ -504,6 +586,45 @@
       <div class="demo-cta" id="demo">
         <a class="btn primary" href="demo.html" target="_blank" rel="noopener">Try the Live Demo ↗</a>
         <p>Works in Chrome, Edge, Safari and Samsung Internet, on Android phones, iPhones and computers. Add it to your Home Screen and it opens like an app.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="topics">
+    <div class="wrap">
+      <div class="eyebrow">What you can ask</div>
+      <h2>Ask out loud. Hear a clear answer.</h2>
+      <p class="lede">Here are some of the things people can ask SautiLume today, in English or Kiswahili. Try the demo and ask in your own words.</p>
+      <div class="topic-grid">
+        <div class="topic"><h3>Family planning</h3><p>Methods of contraception, how they work, and where to get them.</p></div>
+        <div class="topic"><h3>Periods and menstrual health</h3><p>Managing periods, hygiene, pain, and what is normal.</p></div>
+        <div class="topic"><h3>HIV, PrEP and PEP</h3><p>Testing, prevention and treatment, and where to go for care.</p></div>
+        <div class="topic"><h3>Help after violence</h3><p>What to do after sexual violence, and who to call, with verified helplines.</p></div>
+        <div class="topic"><h3>First aid and emergencies</h3><p>Choking, fits, head injuries and heavy bleeding, with an emergency screen.</p></div>
+        <div class="topic"><h3>Feeling low or unsafe</h3><p>Support for stress and low mood, and a clear path to a helpline or a trusted adult.</p></div>
+        <div class="topic"><h3>Medicines and fevers</h3><p>Taking medicine safely without seeing the label, and when to see a health worker.</p></div>
+        <div class="topic"><h3>School and exams</h3><p>Revision, exam arrangements, books in Braille and audio, and screen readers.</p></div>
+        <div class="topic"><h3>Maths, science and careers</h3><p>Maths and science explained without sight, and ideas for the future.</p></div>
+      </div>
+      <p class="topic-note">SautiLume gives information and referrals. It does not diagnose, and it does not replace a health worker or a teacher. In an emergency, call the emergency number shown in the demo.</p>
+    </div>
+  </section>
+
+  <section class="soft" id="evidence">
+    <div class="wrap">
+      <div class="eyebrow">Why verified answers</div>
+      <h2>We chose not to let AI write the answers.</h2>
+      <div class="evidence">
+        <div class="big">
+          <div class="num">17 to 35 points</div>
+          <p>How much weaker seven AI language models scored in Kiswahili than in English, in a benchmark by our founder, Dr. Wanjirũ Kigathi, during her IDIA Health AI Fellowship with Qhala.</p>
+        </div>
+        <div class="why">
+          <h3>A wrong answer about health can cost a life.</h3>
+          <p>Because AI is less accurate in Kiswahili, SautiLume does not rely on it for health answers. Answers come from a verified library built on Ministry of Health and WHO guidelines, and the library always has the final say.</p>
+          <p>An optional AI layer can make replies sound more natural, but it never replaces the verified answer. SautiLume also never invents a phone number, a facility or a fact.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -534,6 +655,7 @@
     <div class="wrap">
       <div class="eyebrow">Who's behind it</div>
       <h2>Built by people who know both sides of this gap: the clinic and the classroom.</h2>
+      <p class="team-intro">We build with blind and visually impaired people, <strong>not just for them</strong>. Nothing about us without us: blind youths, teachers and caregivers shape every feature.</p>
 
       <div class="team-person" id="founder">
         <div class="founder">
@@ -554,18 +676,40 @@
         </div>
       </div>
 
+      <div class="team-person" id="wamicha">
+        <div class="founder">
+          <img class="founder-photo" src="wamicha.jpg" alt="Dr. Elizabeth Wamicha" width="560" height="560" loading="lazy" style="object-fit:cover;">
+          <div class="bio">
+            <h3>Dr. Elizabeth Wamicha</h3>
+            <div class="role">AI Product and Responsible AI Lead</div>
+            <p>Elizabeth leads SautiLume's AI product and its responsible use of AI, working to keep the technology safe, honest and useful for the blind and visually impaired young people it serves. She has contributed significantly to building SautiLume.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="team-person" id="esther">
         <div class="founder">
           <img class="founder-photo" src="esther.jpg" alt="Esther Bikeri" width="560" height="560" loading="lazy" style="object-fit:cover;">
           <div class="bio">
             <h3>Esther Bikeri</h3>
-            <div class="role">Director of Accessibility and Inclusive Education</div>
-            <p>Esther is a special needs education teacher with a Bachelor of Education in Special Needs Education from Mount Kenya University. At SautiLume she leads accessibility and inclusive education, bringing learners' voices into every design decision.</p>
+            <div class="role">Accessibility and User Testing Lead</div>
+            <p>Esther is a special needs education teacher with a Bachelor of Education in Special Needs Education from Mount Kenya University. At SautiLume she leads accessibility and user testing, bringing learners' voices into every design decision.</p>
             <ul class="highlights">
               <li><strong>Kitui Comprehensive School for the Visually Impaired, 2025 to present.</strong> Special needs teacher of Mathematics and Integrated Science. Creates tactile and Braille learning resources, and leads ICT, assistive technology, and STEM and robotics activities.</li>
               <li><strong>Machakos Technical Institute for the Blind, 2023 to 2024.</strong> Trainer of adult learners in rehabilitation and communication skills, supporting the Braille, transcription, and orientation and mobility departments, and giving guidance and counselling.</li>
             </ul>
             <p class="bio-link"><a class="btn" href="https://www.linkedin.com/in/esther-bikeri-882862297" target="_blank" rel="noopener" aria-label="Connect with Esther Bikeri on LinkedIn (opens in a new tab)">Connect on LinkedIn ↗</a></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="team-person" id="jane">
+        <div class="founder">
+          <img class="founder-photo" src="jane.jpg" alt="Jane Waruguru" width="560" height="560" loading="lazy" style="object-fit:cover;">
+          <div class="bio">
+            <h3>Jane Waruguru</h3>
+            <div class="role">Health Literacy and Content Lead</div>
+            <p>Jane is a teacher. She turns SautiLume's verified answers into clear, spoken language that young people can follow by ear, and she leads our work with schools.</p>
           </div>
         </div>
       </div>
@@ -580,8 +724,43 @@
         <li><span class="tag">Now</span><p><strong>Working voice app and live demo.</strong> Health questions and the first education questions answered end to end, with verified content and zero data retention.</p></li>
         <li><span class="tag">Next</span><p><strong>Verified referral network and offline voice.</strong> Real facilities and helplines, starting in Kitui, Kiambu and Nairobi, and speech recognition that works offline in English and Kiswahili.</p></li>
         <li><span class="tag">Next</span><p><strong>Accessible learning by voice.</strong> Explanations, revision and maths and science support, co-designed with teachers and tested with learners, with the consent of schools and parents or guardians.</p></li>
+        <li><span class="tag">Next</span><p><strong>More languages.</strong> Kikamba and Dholuo, chosen because their counties have some of the highest rates of disability in Kenya.</p></li>
+        <li><span class="tag">Next</span><p><strong>A voice service for basic phones.</strong> Dial a USSD code and get a free call back that speaks to you, so no smartphone is needed.</p></li>
+        <li><span class="tag">Next</span><p><strong>Hands-free access.</strong> Testing with people who cannot touch a screen, including people with no fingers or arms, using phone voice control and a spoken start, designed together with them.</p></li>
         <li><span class="tag">Pilot</span><p><strong>Kitui, Kiambu and Nairobi counties.</strong> Testing continuously with the visually impaired young people SautiLume is built for.</p></li>
       </ul>
+    </div>
+  </section>
+
+
+  <section id="involve">
+    <div class="wrap">
+      <div class="eyebrow">Get involved</div>
+      <h2>There is a place for you in this work.</h2>
+      <p class="lede">SautiLume is free of charge for the people it serves. Here is how different people and organisations can help.</p>
+      <div class="involve-grid">
+        <div class="involve">
+          <h3>If you are blind or visually impaired</h3>
+          <p>Try the demo and tell us what to improve. Your feedback shapes every feature.</p>
+          <a class="btn primary" href="demo.html" target="_blank" rel="noopener">Try the Live Demo ↗</a>
+        </div>
+        <div class="involve">
+          <h3>Teachers, schools and families</h3>
+          <p>Help us test with learners, with the written consent of schools and of parents or guardians.</p>
+          <a class="btn" href="mailto:sautilumeltd@gmail.com?subject=Schools%20and%20families%20-%20SautiLume">Write to us</a>
+        </div>
+        <div class="involve">
+          <h3>Health facilities, pharmacies and eye hospitals</h3>
+          <p>Be listed as a verified place people can be sent to, so the right person reaches your service.</p>
+          <a class="btn" href="mailto:sautilumeltd@gmail.com?subject=Health%20facility%20listing%20-%20SautiLume">Write to us</a>
+        </div>
+        <div class="involve">
+          <h3>Governments, NGOs, disability organisations and funders</h3>
+          <p>Partner with us. Organisations that serve blind and visually impaired people can license SautiLume to be found in the app and to receive anonymous reports on what people need.</p>
+          <a class="btn cyan" href="#contact">Partner With Us</a>
+        </div>
+      </div>
+      <p class="involve-note">We will never sell user data.</p>
     </div>
   </section>
 
@@ -670,6 +849,26 @@
           <summary>Does SautiLume replace a doctor, a health facility or a teacher?</summary>
           <p>No. SautiLume gives verified information and, when needed, verified referrals to real public and private health facilities, mental health support, counselling, and pharmacies. Its learning features support teachers and the curriculum; they do not replace them. It never invents a phone number, a diagnosis, or a fact.</p>
         </details>
+        <details>
+          <summary>Has SautiLume won any recognition?</summary>
+          <p>Yes. In December 2026, SautiLume was first runner-up at the final of the Africa Young Innovators for Health Award, held in Conakry and focused on family planning and AI.</p>
+        </details>
+        <details>
+          <summary>Which languages does SautiLume speak?</summary>
+          <p>English and Kiswahili today, with Kenyan voices. Kikamba and Dholuo are planned next.</p>
+        </details>
+        <details>
+          <summary>Can people who cannot touch a screen use SautiLume?</summary>
+          <p>Today you can tap anywhere on the screen or shake your phone to start talking. We are planning tests of fully hands-free use, with people who cannot touch a screen, including people with no fingers or arms, using phone voice control such as Voice Access on Android and Voice Control on iPhone. We will design it together with them.</p>
+        </details>
+        <details>
+          <summary>What if I do not have a smartphone?</summary>
+          <p>Today the demo needs a phone or computer with a browser. A voice service for basic phones is planned: you dial a USSD code and get a free call back that speaks to you.</p>
+        </details>
+        <details>
+          <summary>How can my organisation partner with SautiLume?</summary>
+          <p>We welcome governments, NGOs, disability organisations, schools, health facilities, pharmacies, eye hospitals and funders. Organisations that serve blind and visually impaired people can license SautiLume to be found in the app and to receive anonymous reports on what people need. SautiLume stays free of charge for users, and we never sell user data. Please use the contact form or email sautilumeltd@gmail.com.</p>
+        </details>
       </div>
     </div>
   </section>
@@ -688,7 +887,9 @@
         <p><a href="#mission">About</a></p>
         <p><a href="#how">How It Works</a></p>
         <p><a href="demo.html" target="_blank" rel="noopener">Try the Demo</a></p>
+        <p><a href="#progress">Our Story</a></p>
         <p><a href="#team">Team</a></p>
+        <p><a href="#involve">Get Involved</a></p>
         <p><a href="#faq">FAQ</a></p>
       </div>
       <div class="foot-contact">
@@ -787,6 +988,19 @@
       status.appendChild(document.createTextNode(", with your message already filled in."));
       done();
     });
+  });
+})();
+</script>
+<script>
+/* Larger text button: bigger type for readers with low vision. Applies to this visit only. */
+(function(){
+  var b = document.getElementById("textSize");
+  if (!b) return;
+  b.addEventListener("click", function(){
+    var on = document.documentElement.classList.toggle("large-text");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "Normal text size" : "Larger text");
+    b.textContent = on ? "A-" : "A+";
   });
 })();
 </script>
