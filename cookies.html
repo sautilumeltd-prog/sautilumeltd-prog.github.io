@@ -71,7 +71,7 @@
   </div>
 
   <h2>1. Your Cookie Choice</h2>
-  <p>On your first visit, we ask for your cookie preference. Your answer is saved in your own browser so that we do not ask again on every page. Choosing Decline switches off our anonymous usage counts. You can change your choice at any time.</p>
+  <p>On your first visit, we ask for your cookie preference. Your answer is saved in your own browser so that we do not ask again on every page. Choosing Decline or Allow essential cookies only switches off our anonymous usage counts. You can change your choice at any time.</p>
   <div class="choice">
     <p id="consentStatus" aria-live="polite">Your current choice: not yet made.</p>
     <button type="button" id="consentReset">Change my choice</button>
@@ -125,7 +125,7 @@
 (function(){
   var status = document.getElementById("consentStatus");
   var reset = document.getElementById("consentReset");
-  var labels = { accepted: "accepted", declined: "declined" };
+  var labels = { accepted: "allow all", essential: "essential cookies only", declined: "declined" };
   function render(){
     var choice = window.SautiLumeConsent && window.SautiLumeConsent.get();
     status.textContent = "Your current choice: " + (labels[choice] || "not yet made") + ".";
