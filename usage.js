@@ -34,7 +34,7 @@
     if (navigator.doNotTrack === "1" || window.doNotTrack === "1") return false;
     try {
       var consent = JSON.parse(stored("sl_cookie_consent"));
-      if (consent && consent.choice === "declined") return false;
+      if (consent && (consent.choice === "declined" || consent.choice === "essential")) return false;
     } catch (e) {}
     return true;
   }
