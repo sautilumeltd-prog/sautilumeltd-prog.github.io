@@ -1724,6 +1724,8 @@ const HX = {
     locFail: "I could not get your location. Just tell me your county or town instead, for example, Thika or Mwingi.",
     near: c => "You are in or near " + c + " County.",
     list: (c, f) => "Government facilities in " + c + " County include " + f + ". Private clinics and pharmacies near you also offer family planning for a fee.",
+    countyGeneral: c => "There are many government health facilities in " + c + " County, and private clinics and pharmacies near you also offer family planning for a fee.",
+    nearOffer: "If you would like the ones nearest to you, I need your permission to use your location, only for this question, and it is not stored. Say yes, or shake your phone.",
     methods: "Here are the family planning methods you can get in Kenya. Condoms, for men and for women, are the only method that also protects against HIV. Daily pills: combined pills such as Microgynon or Femiplan, or Microlut if you are breastfeeding. The 3-month injection: Depo-Provera, or Sayana Press, which you can learn to give yourself. The implant, a small rod under the skin of the arm: Implanon NXT for 3 years, or Jadelle for 5 years. The coil: Copper T, with no hormones, or the hormonal coil, Mirena. Emergency pills such as Postinor-2 are only for emergencies. A nurse at the youth-friendly desk of any government health facility will help you choose, in private.",
     askKeep: "Before you go: shall I delete this conversation? Say yes to delete it. If you want to come back to it later, say keep conversation, and I will save it on this phone only.",
     deleted: "Done. This conversation has been deleted. Goodbye, and take care.",
@@ -1742,6 +1744,8 @@ const HX = {
     locFail: "Sikuweza kupata mahali ulipo. Niambie tu kaunti au mji wako badala yake, kwa mfano, Thika au Mwingi.",
     near: c => "Uko katika au karibu na Kaunti ya " + c + ".",
     list: (c, f) => "Vituo vya afya vya serikali katika Kaunti ya " + c + " ni pamoja na " + f + ". Kliniki za binafsi na maduka ya dawa yaliyo karibu nawe pia hutoa huduma za uzazi wa mpango kwa malipo.",
+    countyGeneral: c => "Kuna vituo vingi vya afya vya serikali katika Kaunti ya " + c + ", na kliniki za binafsi na maduka ya dawa yaliyo karibu nawe pia hutoa huduma za uzazi wa mpango kwa malipo.",
+    nearOffer: "Ukitaka vilivyo karibu nawe zaidi, nahitaji ruhusa yako kutumia mahali ulipo, kwa swali hili tu, na halihifadhiwi. Sema ndiyo, au tikisa simu yako.",
     askKeep: "Kabla hujaondoka: nifute mazungumzo haya? Sema ndiyo kuyafuta. Kama ungependa kuyarudia baadaye, sema hifadhi mazungumzo, nami nitayahifadhi kwenye simu hii tu.",
     deleted: "Tayari. Mazungumzo haya yamefutwa. Kwaheri, na ujitunze.",
     kept: "Tayari. Nimehifadhi mazungumzo haya kwenye simu hii tu. Wakati ujao, sema mazungumzo yangu yaliyohifadhiwa ili kuyasikia, au sema futa mazungumzo yangu ili kuyaondoa. Kwaheri, na ujitunze.",
@@ -1777,10 +1781,10 @@ function nearestCounty(lat, lon){
   }
   return best;
 }
-function askLocation(){
+function askLocation(intro){
   if (CONV.active){ SECTION = SECTION || "health"; CONV.awaiting = null; }
   LOC.pending = Date.now();
-  deliver(HX[LANG].askLoc);
+  deliver(intro ? intro + " " + HX[LANG].nearOffer : HX[LANG].askLoc);
   // Shaking the phone counts as yes (Android; iPhones need yes by voice)
   stopShakeWatch();
   if (typeof window.DeviceMotionEvent === "undefined") return;
@@ -1795,7 +1799,7 @@ function askLocation(){
     }
   };
   window.addEventListener("devicemotion", onMotion);
-  const timer = setTimeout(stopShakeWatch, 20000);
+  const timer = setTimeout(stopShakeWatch, intro ? 90000 : 20000);
   LOC.stopShake = () => { window.removeEventListener("devicemotion", onMotion); clearTimeout(timer); };
 }
 function stopShakeWatch(){ if (LOC.stopShake){ const f = LOC.stopShake; LOC.stopShake = null; f(); } }
@@ -1846,7 +1850,7 @@ function locDecline(){
 /* A yes or no while location consent is waiting. Returns true if handled. */
 function locationReply(text, alts, shown){
   if (!LOC.pending) return false;
-  if (Date.now() - LOC.pending > 60000){ LOC.pending = 0; stopShakeWatch(); return false; }
+  if (Date.now() - LOC.pending > 120000){ LOC.pending = 0; stopShakeWatch(); return false; }
   const yn = t => { const s = words(t).join(" "); return YES_RE.test(s) ? "yes" : NO_RE.test(s) ? "no" : null; };
   const r = yn(text) || (alts ? firstHeard((alts||[]).filter(a => a && a !== text), yn) : null);
   if (r === "yes"){ if (!shown) addBubble(text, "user"); locConsent(); return true; }
@@ -2131,10 +2135,11 @@ async function handleQuestion(text, shown){
   const namedCounty = countyIn(plain);
   const saysWhereTheyAre = /\b(i am in|im in|i am at|i live in|i stay in|niko|nipo|naishi|ninaishi)\b/.test(plain) || NEAR_WORDS.some(w => plain.includes(w)) || /\b(nearest|near|closest|where|wapi)\b/.test(plain);
   const asksMethods = /\b(methods?|types?|kinds?|options|brands?)\b/.test(plain) && /family planning|contracepti/.test(plain);
-  if (namedCounty && asksMethods && HX[LANG].methods){ LOC.askCounty = 0; counted("facilities_county_methods"); deliver(HX[LANG].methods + " " + facilitiesIn(namedCounty)); return; }
-  if (namedCounty && saysWhereTheyAre && libraryScore(text) < 3){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
-  if (namedCounty && (placeAsked(plain) || Date.now() - LOC.askCounty < 120000)){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
-  if (namedCounty && placeAsked(plain)){ counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
+  // Named county right after the person declined location: give the facility names
+  if (namedCounty && Date.now() - LOC.askCounty < 120000){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
+  // Otherwise no long list of names: say where help is, then offer to find the nearest with consent
+  if (namedCounty && asksMethods && HX[LANG].methods){ counted("facilities_county_methods"); askLocation(HX[LANG].methods + " " + HX[LANG].countyGeneral(namedCounty)); return; }
+  if (namedCounty && ((saysWhereTheyAre && libraryScore(text) < 3) || placeAsked(plain))){ counted("facilities_county"); askLocation(HX[LANG].countyGeneral(namedCounty)); return; }
   if (wantsNearby(plain) || (NEAR_WORDS.concat(["nearest","closest"]).some(w => plain.includes(w)) && libraryScore(text) === 0)){ counted("facilities_near_me"); askLocation(); return; }
   // 2. Try the Gemma AI brain when a token is configured
   if (HF_TOKEN){
