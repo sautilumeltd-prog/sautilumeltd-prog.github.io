@@ -200,7 +200,7 @@ let history = [];            // conversation memory — RAM only, wiped on Exit
 /* ---------- UI strings ---------- */
 const T = {
   en: {
-    welcome: "Welcome to SautiLume. I am your private health and education assistant. Everything you share with me is confidential, and no one else can hear our conversation. After each chime, just talk. When you are done, say goodbye.",
+    welcome: "Welcome to SautiLume. I am your private health assistant. Everything you share with me is confidential, and no one else can hear our conversation. After each chime, just talk. When you are done, say goodbye.",
     askSection: "Would you like to ask about your health, or about school? Say health, or say school.",
     sectionHealth: "Health. What would you like to ask?",
     sectionSchool: "School. What would you like to ask?",
@@ -260,7 +260,7 @@ const T = {
     error: "Sorry, something went wrong. Please try again."
   },
   sw: {
-    welcome: "Karibu SautiLume. Mimi ni msaidizi wako wa siri wa afya na elimu. Kila kitu unachoshiriki nami ni siri, na hakuna mtu mwingine anayeweza kusikia mazungumzo yetu. Baada ya kila mlio, zungumza tu. Ukimaliza, sema kwaheri.",
+    welcome: "Karibu SautiLume. Mimi ni msaidizi wako wa siri wa afya. Kila kitu unachoshiriki nami ni siri, na hakuna mtu mwingine anayeweza kusikia mazungumzo yetu. Baada ya kila mlio, zungumza tu. Ukimaliza, sema kwaheri.",
     askSection: "Ungependa kuuliza kuhusu afya yako, au kuhusu shule? Sema afya, au sema shule.",
     sectionHealth: "Afya. Ungependa kuuliza nini?",
     sectionSchool: "Shule. Ungependa kuuliza nini?",
@@ -1182,8 +1182,8 @@ function pickVoice(lang){
    After a line is re-recorded, set its s back to "same". Anything not
    recorded, such as the health answers, uses the device voice.             */
 const RECORDINGS = {
-  en: { welcome:{d:15.9,s:"reworded"}, listening:{d:2.7,s:"same"}, thinking:{d:3.8,s:"same"}, again:{d:4.2,s:"same"}, noSpeech:{d:5.4,s:"same"}, emgSpoken:{d:29.3,s:"reworded"}, emgOpened:{d:5.6,s:"same"}, sgbv:{d:57.2,s:"older"}, suicide:{d:34.5,s:"reworded"}, urgent:{d:47.5,s:"reworded"}, bleeding:{d:33.1,s:"same"}, pregnancyDanger:{d:47.8,s:"same"}, fgm:{d:62.6,s:"reworded"}, helper:{d:65.2,s:"older"}, noAnswer:{d:31.6,s:"older"} },
-  sw: { welcome:{d:26.3,s:"reworded"}, listening:{d:1.9,s:"same"}, thinking:{d:4.2,s:"same"}, again:{d:5.2,s:"same"}, noSpeech:{d:8.3,s:"same"}, emgSpoken:{d:43.0,s:"same"}, emgOpened:{d:7.3,s:"same"}, sgbv:{d:74.8,s:"older"}, suicide:{d:44.5,s:"reworded"}, urgent:{d:57.6,s:"reworded"}, bleeding:{d:37.4,s:"same"}, pregnancyDanger:{d:47.5,s:"same"}, fgm:{d:54.7,s:"reworded"}, helper:{d:52.6,s:"older"}, noAnswer:{d:28.0,s:"older"} }
+  en: { listening:{d:2.7,s:"same"}, thinking:{d:3.8,s:"same"}, again:{d:4.2,s:"same"}, noSpeech:{d:5.4,s:"same"}, emgSpoken:{d:29.3,s:"reworded"}, emgOpened:{d:5.6,s:"same"}, sgbv:{d:57.2,s:"older"}, suicide:{d:34.5,s:"reworded"}, urgent:{d:47.5,s:"reworded"}, bleeding:{d:33.1,s:"same"}, pregnancyDanger:{d:47.8,s:"same"}, fgm:{d:62.6,s:"reworded"}, helper:{d:65.2,s:"older"}, noAnswer:{d:31.6,s:"older"} },
+  sw: { listening:{d:1.9,s:"same"}, thinking:{d:4.2,s:"same"}, again:{d:5.2,s:"same"}, noSpeech:{d:8.3,s:"same"}, emgSpoken:{d:43.0,s:"same"}, emgOpened:{d:7.3,s:"same"}, sgbv:{d:74.8,s:"older"}, suicide:{d:44.5,s:"reworded"}, urgent:{d:57.6,s:"reworded"}, bleeding:{d:37.4,s:"same"}, pregnancyDanger:{d:47.5,s:"same"}, fgm:{d:54.7,s:"reworded"}, helper:{d:52.6,s:"older"}, noAnswer:{d:28.0,s:"older"} }
 };
 const PLAYER = typeof Audio === "function" ? new Audio() : null;
 const SILENT = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";
@@ -1208,7 +1208,7 @@ function unlockSpeech(){
    Only what is spoken changes; the screen shows the number as written.     */
 const PHONE = /\b(?:0\d{2,3}(?:[ -]?\d{3}){2}|1195|1199|116|999|112)\b/g;
 /* How the voice should say some medicine names; the written text stays as it is */
-const SAY_AS = [[/\bPostinor-2\b/g, "Poh-stin-or two"]];
+const SAY_AS = [[/\bPostinor-2\b/g, "Poe stinnor two"]];
 function sayDigits(text){
   SAY_AS.forEach(([re, said]) => { text = text.replace(re, said); });
   return text.replace(PHONE, num => {
@@ -1328,7 +1328,9 @@ function speakWithVoice(text, finish, busy){
     const sentences = spoken.replace(/([.!?])\s+/g, "$1\n").split("\n").map(s => s.trim()).filter(Boolean);
     // Join sentences into pieces of up to about 220 characters: each piece is one utterance, and the gap
     // between utterances is what made long answers sound slow. Pieces stay short enough for Chrome.
-    const parts = sentences.reduce((acc, sen) => { const last = acc[acc.length - 1]; if (last && (last + " " + sen).length <= 220) acc[acc.length - 1] = last + " " + sen; else acc.push(sen); return acc; }, []);
+    const joined = sentences.reduce((acc, sen) => { const last = acc[acc.length - 1]; if (last && (last + " " + sen).length <= 220) acc[acc.length - 1] = last + " " + sen; else acc.push(sen); return acc; }, []);
+    // A full stop inside a piece makes the voice pause for a long time; a comma pause sounds natural
+    const parts = joined.map(p => p.replace(/\.\s+(?=\S)/g, ", "));
     const v = pickVoice(LANG);
     const lang = LANG;
     let remaining = parts.length, startedAt = 0, failed = false, heardStart = false, over = false;
@@ -1358,7 +1360,7 @@ function speakWithVoice(text, finish, busy){
         const u = new SpeechSynthesisUtterance(part);
         if (v) u.voice = v;
         u.lang = lang === "sw" && !VOICE_FAILED.sw ? "sw-KE" : (v && v.lang ? v.lang : "en-GB");
-        u.rate = 1.0;  // normal conversational speed (was 0.85, which sounded slow and flat)
+        u.rate = 1.05;  // normal conversational speed (was 0.85, which sounded slow and flat)
         u.onstart = () => { heardStart = true; };
         u.onend = done;
         u.onerror = e => { const why = e && e.error; if (why && why !== "interrupted" && why !== "canceled") failed = true; done(); };
