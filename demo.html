@@ -75,6 +75,7 @@
     text-align:center; font-size:20px; font-weight:700; min-height:32px;
     color:var(--accent2); margin:10px 0;
   }
+  #chat{padding-bottom:45vh;}
   .bubble{
     background:var(--panel); border:1px solid #30363d; border-radius:16px;
     padding:18px; margin:10px 0; font-size:23px; line-height:1.5;
@@ -1310,9 +1311,12 @@ function playRecordings(plan, text, finish){
     clearTimeout(safetyTimer);
     speakWithVoice(text, finish, false);
   };
-  let i = 0;
+  let i = 0, done = 0;
+  const total = plan.reduce((s, g) => s + (g.d || 0), 0) || 1;
+  PLAYER.ontimeupdate = () => { if (finishSpeech === finish) followAlong((done + (PLAYER.currentTime || 0)) / total); };
   const next = () => {
     if (finishSpeech !== finish) return;   // stopped
+    if (i > 0) done += plan[i - 1].d || 0;
     if (i >= plan.length){ finish(); return; }
     if (plan[i].tts){ PLAYER.onended = null; PLAYER.onerror = null; clearTimeout(safetyTimer); speakWithVoice(plan[i].tts, finish, false); return; }
     PLAYER.onended = next;
@@ -1358,12 +1362,16 @@ function speakWithVoice(text, finish, busy){
     const go = () => {
       if (over || finishSpeech !== finish) return;   // stopped before it started
       startedAt = Date.now();
+      const total = parts.reduce((n, p) => n + p.length + 1, 0);
+      let before = 0;
       parts.forEach(part => {
+        const at = before; before += part.length + 1;
         const u = new SpeechSynthesisUtterance(part);
         if (v) u.voice = v;
         u.lang = lang === "sw" && !VOICE_FAILED.sw ? "sw-KE" : (v && v.lang ? v.lang : "en-GB");
         u.rate = 1.05;  // normal conversational speed (was 0.85, which sounded slow and flat)
-        u.onstart = () => { heardStart = true; };
+        u.onstart = () => { heardStart = true; followAlong(at / total); };
+        u.onboundary = e => { if (e && e.charIndex >= 0) followAlong((at + e.charIndex) / total); };
         u.onend = done;
         u.onerror = e => { const why = e && e.error; if (why && why !== "interrupted" && why !== "canceled") failed = true; done(); };
         SYNTH.speak(u);
@@ -1736,7 +1744,7 @@ const HX = {
     list: (c, f) => "Government facilities in " + c + " County include " + f + ". Private clinics and pharmacies near you also offer family planning for a fee.",
     countyGeneral: c => "You can get family planning at government health facilities all over " + c + " County, and at private clinics and pharmacies for a fee.",
     nearOffer: "Would you like me to find the ones nearest to you? I would just need your permission to use your location, only for this question, and nothing is stored. Say yes, or tap anywhere on the screen.",
-    methods: "Sure. There are quite a few options. Condoms, for men and for women, are the only ones that also protect you from HIV. There are daily pills, like Microgynon, or Microlut if you are breastfeeding. There is an injection every 3 months, Depo-Provera or Sayana Press. There is the implant, a tiny rod in your arm, like Implanon NXT or Jadelle, which lasts 3 to 5 years. And there is the coil, Copper T or Mirena. Emergency pills like Postinor-2 are just for emergencies. A nurse can help you choose, in private.",
+    methods: "Sure. There are quite a few options. Condoms, for men and for women, are the only ones that also protect you from HIV and other sexually transmitted infections. There are daily pills, like Microgynon, or Microlut if you are breastfeeding. There is an injection every 3 months, Depo-Provera or Sayana Press. There is the implant, a tiny rod in your arm, like Implanon NXT or Jadelle, which lasts 3 to 5 years. And there is the coil, Copper T or Mirena. Emergency pills like Postinor-2 are just for emergencies. A nurse can help you choose, in private.",
     askKeep: "Before you go: shall I delete this conversation? Say yes to delete it. If you want to come back to it later, say keep conversation, and I will save it on this phone only.",
     deleted: "Done. This conversation has been deleted. Goodbye, and take care.",
     kept: "Done. I have saved this conversation on this phone only. Next time, say my saved conversation to hear it, or say delete my conversation to remove it. Goodbye, and take care.",
@@ -2233,12 +2241,25 @@ function micState(state){
   else if (CONV.active){ b.innerHTML = L.micEnd; b.setAttribute("aria-label","Conversation on. Tap to end it."); }
   else { b.innerHTML = L.micIdle; b.setAttribute("aria-label","Tap anywhere or shake the phone to start talking"); }
 }
+/* Follow along: while SautiLume speaks, scroll so the words being said sit in the upper
+   part of the screen, above the big button, for people who read along with low vision. */
+let followY = -1;
+function followAlong(fraction){
+  const b = [...document.querySelectorAll("#chat .bubble.app")].pop();
+  if (!b || !(fraction >= 0)) return;
+  const r = b.getBoundingClientRect();
+  const y = window.scrollY + r.top + Math.min(1, fraction) * r.height - window.innerHeight * 0.3;
+  if (Math.abs(y - followY) < 24) return;
+  followY = y;
+  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+}
 function addBubble(text, who){
   const d = document.createElement("div");
   d.className = "bubble " + who;
   d.textContent = text;
   $("chat").appendChild(d);
-  d.scrollIntoView({behavior:"smooth"});
+  followY = -1;
+  d.scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 /* ---------- Quick exit: wipe everything instantly ---------- */
