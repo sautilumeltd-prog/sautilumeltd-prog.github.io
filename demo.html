@@ -1724,6 +1724,7 @@ const HX = {
     locFail: "I could not get your location. Just tell me your county or town instead, for example, Thika or Mwingi.",
     near: c => "You are in or near " + c + " County.",
     list: (c, f) => "Government facilities in " + c + " County include " + f + ". Private clinics and pharmacies near you also offer family planning for a fee.",
+    methods: "Here are the family planning methods you can get in Kenya. Condoms, for men and for women, are the only method that also protects against HIV. Daily pills: combined pills such as Microgynon or Femiplan, or Microlut if you are breastfeeding. The 3-month injection: Depo-Provera, or Sayana Press, which you can learn to give yourself. The implant, a small rod under the skin of the arm: Implanon NXT for 3 years, or Jadelle for 5 years. The coil: Copper T, with no hormones, or the hormonal coil, Mirena. Emergency pills such as Postinor-2 are only for emergencies. A nurse at the youth-friendly desk of any government health facility will help you choose, in private.",
     askKeep: "Before you go: shall I delete this conversation? Say yes to delete it. If you want to come back to it later, say keep conversation, and I will save it on this phone only.",
     deleted: "Done. This conversation has been deleted. Goodbye, and take care.",
     kept: "Done. I have saved this conversation on this phone only. Next time, say my saved conversation to hear it, or say delete my conversation to remove it. Goodbye, and take care.",
@@ -2129,6 +2130,8 @@ async function handleQuestion(text, shown){
   if (locationReply(text, null, true)) return;
   const namedCounty = countyIn(plain);
   const saysWhereTheyAre = /\b(i am in|im in|i am at|i live in|i stay in|niko|nipo|naishi|ninaishi)\b/.test(plain) || NEAR_WORDS.some(w => plain.includes(w)) || /\b(nearest|near|closest|where|wapi)\b/.test(plain);
+  const asksMethods = /\b(methods?|types?|kinds?|options|brands?)\b/.test(plain) && /family planning|contracepti/.test(plain);
+  if (namedCounty && asksMethods && HX[LANG].methods){ LOC.askCounty = 0; counted("facilities_county_methods"); deliver(HX[LANG].methods + " " + facilitiesIn(namedCounty)); return; }
   if (namedCounty && saysWhereTheyAre && libraryScore(text) < 3){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
   if (namedCounty && (placeAsked(plain) || Date.now() - LOC.askCounty < 120000)){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
   if (namedCounty && placeAsked(plain)){ counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
