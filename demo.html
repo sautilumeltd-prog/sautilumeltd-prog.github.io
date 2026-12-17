@@ -200,7 +200,7 @@ let history = [];            // conversation memory — RAM only, wiped on Exit
 /* ---------- UI strings ---------- */
 const T = {
   en: {
-    welcome: "Welcome to SautiLume. I am your private health assistant. Everything you share with me is confidential, and no one else can hear our conversation. After each chime, just talk. When you are done, say goodbye.",
+    welcome: "Welcome to SautiLume. I am your private health assistant. Everything you share with me is confidential, and no one else can hear our conversation. After each chime, just talk. When you are done, say goodbye. You can also tap the button at the bottom to end.",
     askSection: "Would you like to ask about your health, or about school? Say health, or say school.",
     sectionHealth: "Health. What would you like to ask?",
     sectionSchool: "School. What would you like to ask?",
@@ -260,7 +260,7 @@ const T = {
     error: "Sorry, something went wrong. Please try again."
   },
   sw: {
-    welcome: "Karibu SautiLume. Mimi ni msaidizi wako wa siri wa afya. Kila kitu unachoshiriki nami ni siri, na hakuna mtu mwingine anayeweza kusikia mazungumzo yetu. Baada ya kila mlio, zungumza tu. Ukimaliza, sema kwaheri.",
+    welcome: "Karibu SautiLume. Mimi ni msaidizi wako wa siri wa afya. Kila kitu unachoshiriki nami ni siri, na hakuna mtu mwingine anayeweza kusikia mazungumzo yetu. Baada ya kila mlio, zungumza tu. Ukimaliza, sema kwaheri. Unaweza pia kugusa kitufe kilicho chini ili kumaliza.",
     askSection: "Ungependa kuuliza kuhusu afya yako, au kuhusu shule? Sema afya, au sema shule.",
     sectionHealth: "Afya. Ungependa kuuliza nini?",
     sectionSchool: "Shule. Ungependa kuuliza nini?",
@@ -1275,7 +1275,8 @@ function recordedPlan(text){
     const fits = segs.filter(g => rest === g.text || rest.startsWith(g.text + " "));
     // The founder's voice first; her older wording only when the device has no voice for the language
     const usable = fits.filter(g => !(g.older && hasVoiceFor(LANG)));
-    if (!usable.length) return null;
+    // Words after a recording that have no recording of their own are read by the device voice
+    if (!usable.length){ if (plan.length){ plan.push({ tts: rest, d: 0 }); break; } return null; }
     const pick = usable.sort((a, b) => a.rank - b.rank || b.text.length - a.text.length)[0];
     plan.push(pick);
     rest = rest.slice(pick.text.length).trim();
@@ -1313,6 +1314,7 @@ function playRecordings(plan, text, finish){
   const next = () => {
     if (finishSpeech !== finish) return;   // stopped
     if (i >= plan.length){ finish(); return; }
+    if (plan[i].tts){ PLAYER.onended = null; PLAYER.onerror = null; clearTimeout(safetyTimer); speakWithVoice(plan[i].tts, finish, false); return; }
     PLAYER.onended = next;
     PLAYER.onerror = fallback;
     PLAYER.src = plan[i++].src;
@@ -1724,7 +1726,7 @@ const NEAR_WORDS = ["near me","nearest","closest","around me","near here","close
 const PLACE_WORDS = ["clinic","hospital","facility","facilities","health centre","health center","dispensary","pharmacy","chemist","family planning","kliniki","hospitali","kituo cha afya","vituo vya afya","zahanati","duka la dawa","famasia","uzazi wa mpango"];
 const HX = {
   en: {
-    askLoc: "I can find government health facilities near you, where you can get family planning. For that, I need your permission to use your location, only for this question, and it is not stored. If you agree, say yes, or shake your phone. If not, just tell me your county or town.",
+    askLoc: "I can find government health facilities near you, where you can get family planning. For that, I need your permission to use your location, only for this question, and it is not stored. If you agree, say yes, or tap anywhere on the screen. If not, just tell me your county or town.",
     locWait: "Thank you. Your phone will now show a message asking to share your location. If TalkBack is on, it will read it: choose Allow. If you cannot use it, ask someone you trust to tap Allow, or just tell me your county or town.",
     locWaitGranted: "Thank you. Finding facilities near you.",
     locBlocked: "Location is switched off for SautiLume on this phone. Just tell me your county or town instead, for example, clinics in Thika.",
@@ -1733,7 +1735,7 @@ const HX = {
     near: c => "You are in or near " + c + " County.",
     list: (c, f) => "Government facilities in " + c + " County include " + f + ". Private clinics and pharmacies near you also offer family planning for a fee.",
     countyGeneral: c => "You can get family planning at government health facilities all over " + c + " County, and at private clinics and pharmacies for a fee.",
-    nearOffer: "Would you like me to find the ones nearest to you? I would just need your permission to use your location, only for this question, and nothing is stored. Say yes, or shake your phone.",
+    nearOffer: "Would you like me to find the ones nearest to you? I would just need your permission to use your location, only for this question, and nothing is stored. Say yes, or tap anywhere on the screen.",
     methods: "Sure. There are quite a few options. Condoms, for men and for women, are the only ones that also protect you from HIV. There are daily pills, like Microgynon, or Microlut if you are breastfeeding. There is an injection every 3 months, Depo-Provera or Sayana Press. There is the implant, a tiny rod in your arm, like Implanon NXT or Jadelle, which lasts 3 to 5 years. And there is the coil, Copper T or Mirena. Emergency pills like Postinor-2 are just for emergencies. A nurse can help you choose, in private.",
     askKeep: "Before you go: shall I delete this conversation? Say yes to delete it. If you want to come back to it later, say keep conversation, and I will save it on this phone only.",
     deleted: "Done. This conversation has been deleted. Goodbye, and take care.",
@@ -1744,7 +1746,7 @@ const HX = {
     removed: "Your saved conversation has been deleted."
   },
   sw: {
-    askLoc: "Ninaweza kukutafutia vituo vya afya vya serikali vilivyo karibu nawe, ambapo unaweza kupata uzazi wa mpango. Kwa hilo, nahitaji ruhusa yako kutumia mahali ulipo, kwa swali hili tu, na halihifadhiwi. Ukikubali, sema ndiyo, au tikisa simu yako. Kama hukubali, niambie tu kaunti au mji wako.",
+    askLoc: "Ninaweza kukutafutia vituo vya afya vya serikali vilivyo karibu nawe, ambapo unaweza kupata uzazi wa mpango. Kwa hilo, nahitaji ruhusa yako kutumia mahali ulipo, kwa swali hili tu, na halihifadhiwi. Ukikubali, sema ndiyo, au gusa popote kwenye skrini. Kama hukubali, niambie tu kaunti au mji wako.",
     locWait: "Asante. Simu yako sasa itaonyesha ujumbe unaouliza kushiriki mahali ulipo. Kama TalkBack imewashwa, itakusomea: chagua Ruhusu. Kama huwezi, mwombe mtu unayemwamini aguse Ruhusu, au niambie tu kaunti au mji wako.",
     locWaitGranted: "Asante. Ninatafuta vituo vilivyo karibu nawe.",
     locBlocked: "Kushiriki mahali kumezimwa kwa SautiLume kwenye simu hii. Niambie tu kaunti au mji wako badala yake, kwa mfano, kliniki Thika.",
@@ -1753,7 +1755,7 @@ const HX = {
     near: c => "Uko katika au karibu na Kaunti ya " + c + ".",
     list: (c, f) => "Vituo vya afya vya serikali katika Kaunti ya " + c + " ni pamoja na " + f + ". Kliniki za binafsi na maduka ya dawa yaliyo karibu nawe pia hutoa huduma za uzazi wa mpango kwa malipo.",
     countyGeneral: c => "Kuna vituo vingi vya afya vya serikali katika Kaunti ya " + c + ", na kliniki za binafsi na maduka ya dawa yaliyo karibu nawe pia hutoa huduma za uzazi wa mpango kwa malipo.",
-    nearOffer: "Ukitaka vilivyo karibu nawe zaidi, nahitaji ruhusa yako kutumia mahali ulipo, kwa swali hili tu, na halihifadhiwi. Sema ndiyo, au tikisa simu yako.",
+    nearOffer: "Ukitaka vilivyo karibu nawe zaidi, nahitaji ruhusa yako kutumia mahali ulipo, kwa swali hili tu, na halihifadhiwi. Sema ndiyo, au gusa popote kwenye skrini.",
     askKeep: "Kabla hujaondoka: nifute mazungumzo haya? Sema ndiyo kuyafuta. Kama ungependa kuyarudia baadaye, sema hifadhi mazungumzo, nami nitayahifadhi kwenye simu hii tu.",
     deleted: "Tayari. Mazungumzo haya yamefutwa. Kwaheri, na ujitunze.",
     kept: "Tayari. Nimehifadhi mazungumzo haya kwenye simu hii tu. Wakati ujao, sema mazungumzo yangu yaliyohifadhiwa ili kuyasikia, au sema futa mazungumzo yangu ili kuyaondoa. Kwaheri, na ujitunze.",
@@ -1793,22 +1795,18 @@ function askLocation(intro){
   if (CONV.active){ SECTION = SECTION || "health"; CONV.awaiting = null; }
   LOC.pending = Date.now();
   deliver(intro ? intro + " " + HX[LANG].nearOffer : HX[LANG].askLoc);
-  // Shaking the phone counts as yes (Android; iPhones need yes by voice)
+  // A tap anywhere on the screen, the big button included, counts as yes; the top buttons
+  // (Emergency, Settings, Exit) and links keep their own job
   stopShakeWatch();
-  if (typeof window.DeviceMotionEvent === "undefined") return;
-  let hits = 0, lastHit = 0;
-  const onMotion = e => {
-    const a = e.accelerationIncludingGravity; if (!a) return;
-    const g = Math.sqrt((a.x||0)*(a.x||0) + (a.y||0)*(a.y||0) + (a.z||0)*(a.z||0));
-    if (Math.abs(g - 9.8) > 12){
-      const now = Date.now();
-      hits = now - lastHit < 1000 ? hits + 1 : 1; lastHit = now;
-      if (hits >= 2 && LOC.pending){ if (navigator.vibrate) navigator.vibrate([60,40,60]); locConsent(); }
-    }
+  const onTap = e => {
+    if (!LOC.pending || (e.target.closest && e.target.closest("button:not(#micBtn), a, input, select, textarea"))) return;
+    e.preventDefault(); e.stopPropagation();
+    if (navigator.vibrate) navigator.vibrate([60,40,60]);
+    locConsent();
   };
-  window.addEventListener("devicemotion", onMotion);
-  const timer = setTimeout(stopShakeWatch, intro ? 90000 : 20000);
-  LOC.stopShake = () => { window.removeEventListener("devicemotion", onMotion); clearTimeout(timer); };
+  document.addEventListener("click", onTap, true);
+  const timer = setTimeout(stopShakeWatch, 120000);
+  LOC.stopShake = () => { document.removeEventListener("click", onTap, true); clearTimeout(timer); };
 }
 function stopShakeWatch(){ if (LOC.stopShake){ const f = LOC.stopShake; LOC.stopShake = null; f(); } }
 function locConsent(){
