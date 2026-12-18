@@ -103,6 +103,7 @@
   .btn.cyan:hover { background: var(--cyan); color: var(--navy); border-color: var(--cyan); }
 
   .nav { position: relative; }
+  .nav-end { display: flex; align-items: center; gap: 12px; }
   .menu-toggle {
     display: none; background: none; border: 2px solid var(--border); border-radius: 10px;
     width: 42px; height: 42px; align-items: center; justify-content: center; cursor: pointer; color: var(--navy);
@@ -400,7 +401,6 @@
     border: 2px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer;
   }
   .text-size[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-  html.large-text { font-size: 125%; }
   .btn:focus-visible, .text-size:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
   @media (max-width: 860px) {
@@ -643,6 +643,7 @@
   @media (max-width: 520px) { .steps4 { grid-template-columns: 1fr 1fr; gap: 10px; } .steps4 > div { padding: 12px; } .steps4 span:not(.ico) { font-size: 0.85rem; } .story { grid-template-columns: 1fr; } .phone { width: 150px; } .pair { grid-template-columns: 0.8fr 1.4fr; gap: 8px; } .pair .gal img { height: 200px; } }
   @media (prefers-reduced-motion: reduce) { .show-slide { transition: none; } }
 </style>
+<script src="a11y.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -659,12 +660,13 @@
       <a href="#team">Team</a>
       <a href="#involve">Get Involved</a>
       <a href="#faq">FAQ</a>
-      <button type="button" class="text-size" id="textSize" aria-pressed="false" aria-label="Larger text">A+</button>
     </nav>
+    <div class="nav-end"><div id="a11ySlot"></div>
     <a class="btn primary" href="#contact">Get in Touch</a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
+    </div>
   </div>
 </header>
 
@@ -1038,19 +1040,6 @@
 })();
 </script>
 <script>
-/* Larger text button: bigger type for readers with low vision. Applies to this visit only. */
-(function(){
-  var b = document.getElementById("textSize");
-  if (!b) return;
-  b.addEventListener("click", function(){
-    var on = document.documentElement.classList.toggle("large-text");
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-    b.setAttribute("aria-label", on ? "Normal text size" : "Larger text");
-    b.textContent = on ? "A-" : "A+";
-  });
-})();
-</script>
-<script>
 /* Sliders: swipe, arrows, dots, keyboard. */
 (function(){
   document.querySelectorAll("[data-slider]").forEach(function(root){
@@ -1089,7 +1078,7 @@
 <script>
 (function(){var r=document.querySelector("[data-show]");if(!r)return;var sl=r.querySelectorAll(".show-slide"),i=0;
 if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-setInterval(function(){sl[i].classList.remove("on");i=(i+1)%sl.length;sl[i].classList.add("on");},4500);})();
+setInterval(function(){if(window.slA11yStill&&window.slA11yStill())return;sl[i].classList.remove("on");i=(i+1)%sl.length;sl[i].classList.add("on");},4500);})();
 </script>
 <script src="consent.js" defer></script>
 <script src="usage.js" defer></script>

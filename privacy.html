@@ -43,9 +43,13 @@
   .legal-foot { border-top:1px solid var(--border); margin-top:48px; padding-top:20px; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:0.85rem; }
   .legal-foot a { color: var(--muted); text-decoration:none; }
   .legal-foot a:hover, .legal-foot a[aria-current] { color: var(--navy); text-decoration:underline; }
+  .skip-link { position:absolute; left:-999px; top:0; background:var(--navy); color:#fff; padding:10px 16px; z-index:100; }
+  .skip-link:focus { left:10px; top:10px; }
 </style>
+<script src="a11y.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header>
   <div class="wrap">
     <a class="brand" href="index.html"><img src="logo.png" alt="SautiLume"> SautiLume</a>
@@ -53,7 +57,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <h1>Privacy Policy</h1>
   <p class="updated">Last updated: 16 October 2026</p>
 

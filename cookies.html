@@ -51,9 +51,13 @@
   .legal-foot { border-top:1px solid var(--border); margin-top:48px; padding-top:20px; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:0.85rem; }
   .legal-foot a { color: var(--muted); text-decoration:none; }
   .legal-foot a:hover, .legal-foot a[aria-current] { color: var(--navy); text-decoration:underline; }
+  .skip-link { position:absolute; left:-999px; top:0; background:var(--navy); color:#fff; padding:10px 16px; z-index:100; }
+  .skip-link:focus { left:10px; top:10px; }
 </style>
+<script src="a11y.js"></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <header>
   <div class="wrap">
     <a class="brand" href="index.html"><img src="logo.png" alt="SautiLume"> SautiLume</a>
@@ -61,7 +65,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <h1>Cookie Settings</h1>
   <p class="updated">Last updated: 13 October 2026</p>
 
@@ -87,6 +91,7 @@
       <tbody>
         <tr><td><code>sl_cookie_consent</code></td><td>Remembers your answer to the cookie notice.</td><td>All pages</td></tr>
         <tr><td><code>sl_counted</code></td><td>Notes that this browser has already been counted as a visitor, so it is not counted as new twice. It holds the same value for everyone and identifies no one. Not set if you choose Decline.</td><td>Homepage and voice demo</td></tr>
+        <tr><td><code>sl_a11y</code></td><td>Remembers the accessibility settings you choose, such as larger text or high contrast, so they stay on every page. Removed when you press Reset all.</td><td>All pages except the voice demo</td></tr>
         <tr><td><code>sl_lang</code></td><td>Remembers your language (English or Kiswahili) so SautiLume can greet you correctly.</td><td>Voice demo</td></tr>
         <tr><td><code>sl_hf</code></td><td>Optional AI access key, only if you choose to add one. Sent only to that AI provider.</td><td>Voice demo</td></tr>
       </tbody>
