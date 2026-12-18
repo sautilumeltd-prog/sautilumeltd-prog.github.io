@@ -357,7 +357,7 @@
   .form-privacy a { color: #cfe0ff; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-  /* Award badge, story timeline, topics, evidence, get involved, text-size button */
+  /* Award badge, story timeline, topics, evidence, get involved */
   .award-badge {
     display: inline-flex; align-items: center; gap: 12px; margin: 26px 0 0; padding: 12px 18px;
     border: 2px solid var(--green); border-radius: 14px; background: #f6fbe9; max-width: 560px;
@@ -396,12 +396,7 @@
 
   .team-intro { max-width: 760px; margin: 6px 0 4px; color: var(--muted); font-size: 1.05rem; }
   .team-intro strong { color: var(--navy); }
-  .text-size {
-    font: inherit; font-weight: 700; font-size: 0.92rem; color: var(--navy); background: #fff;
-    border: 2px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer;
-  }
-  .text-size[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .btn:focus-visible, .text-size:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+  .btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 
   @media (max-width: 860px) {
     .menu-toggle { display: flex; }
