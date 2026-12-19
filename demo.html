@@ -1764,6 +1764,7 @@ const HX = {
     list: (c, f) => "Vituo vya afya vya serikali katika Kaunti ya " + c + " ni pamoja na " + f + ". Kliniki za binafsi na maduka ya dawa yaliyo karibu nawe pia hutoa huduma za uzazi wa mpango kwa malipo.",
     countyGeneral: c => "Kuna vituo vingi vya afya vya serikali katika Kaunti ya " + c + ", na kliniki za binafsi na maduka ya dawa yaliyo karibu nawe pia hutoa huduma za uzazi wa mpango kwa malipo.",
     nearOffer: "Ukitaka vilivyo karibu nawe zaidi, nahitaji ruhusa yako kutumia mahali ulipo, kwa swali hili tu, na halihifadhiwi. Sema ndiyo, au gusa popote kwenye skrini.",
+    methods: "Sawa. Kuna njia kadhaa. Kondomu, za wanaume na za wanawake, ndizo pekee zinazokukinga pia dhidi ya VVU na magonjwa mengine ya zinaa. Kuna vidonge vya kila siku, kama Microgynon, au Microlut kama unanyonyesha. Kuna sindano ya kila miezi 3, Depo-Provera au Sayana Press. Kuna kipandikizi, kijiti kidogo kwenye mkono, kama Implanon NXT au Jadelle, kinachodumu miaka 3 hadi 5. Na kuna koili, Copper T au Mirena. Vidonge vya dharura kama Postinor-2 ni kwa dharura tu. Muuguzi anaweza kukusaidia kuchagua, kwa siri.",
     askKeep: "Kabla hujaondoka: nifute mazungumzo haya? Sema ndiyo kuyafuta. Kama ungependa kuyarudia baadaye, sema hifadhi mazungumzo, nami nitayahifadhi kwenye simu hii tu.",
     deleted: "Tayari. Mazungumzo haya yamefutwa. Kwaheri, na ujitunze.",
     kept: "Tayari. Nimehifadhi mazungumzo haya kwenye simu hii tu. Wakati ujao, sema mazungumzo yangu yaliyohifadhiwa ili kuyasikia, au sema futa mazungumzo yangu ili kuyaondoa. Kwaheri, na ujitunze.",
@@ -1803,11 +1804,12 @@ function askLocation(intro){
   if (CONV.active){ SECTION = SECTION || "health"; CONV.awaiting = null; }
   LOC.pending = Date.now();
   deliver(intro ? intro + " " + HX[LANG].nearOffer : HX[LANG].askLoc);
-  // A tap anywhere on the screen, the big button included, counts as yes; the top buttons
-  // (Emergency, Settings, Exit) and links keep their own job
+  // A tap anywhere on the screen counts as yes, except on a button or link (I-277): the big
+  // button starts listening as usual, so someone who taps it to answer can say yes, no or a
+  // county; the top buttons (Emergency, Settings, Exit) and links keep their own job
   stopShakeWatch();
   const onTap = e => {
-    if (!LOC.pending || (e.target.closest && e.target.closest("button:not(#micBtn), a, input, select, textarea"))) return;
+    if (!LOC.pending || (e.target.closest && e.target.closest("button, a, input, select, textarea"))) return;
     e.preventDefault(); e.stopPropagation();
     if (navigator.vibrate) navigator.vibrate([60,40,60]);
     locConsent();
@@ -2148,7 +2150,7 @@ async function handleQuestion(text, shown){
   if (locationReply(text, null, true)) return;
   const namedCounty = countyIn(plain);
   const saysWhereTheyAre = /\b(i am in|im in|i am at|i live in|i stay in|niko|nipo|naishi|ninaishi)\b/.test(plain) || NEAR_WORDS.some(w => plain.includes(w)) || /\b(nearest|near|closest|where|wapi)\b/.test(plain);
-  const asksMethods = /\b(methods?|types?|kinds?|options|brands?)\b/.test(plain) && /family planning|contracepti/.test(plain);
+  const asksMethods = /\b(methods?|types?|kinds?|options|brands?|njia|aina|mbinu)\b/.test(plain) && /family planning|contracepti|uzazi wa mpango|kuzuia mimba/.test(plain);
   // Named county right after the person declined location: give the facility names
   if (namedCounty && Date.now() - LOC.askCounty < 120000){ LOC.askCounty = 0; counted("facilities_county"); deliver(facilitiesIn(namedCounty)); return; }
   // Otherwise no long list of names: say where help is, then offer to find the nearest with consent
