@@ -1136,7 +1136,15 @@ const ELECTRIC_SHOCK = ["electric shock","electrocuted","touched a live wire","t
 const FIRE_WORDS = ["house is on fire","house on fire","room is on fire","kitchen is on fire","school is on fire","building is on fire","dormitory is on fire","dorm is on fire","clothes are on fire","clothes caught fire","house caught fire","kitchen caught fire","house is burning","fire in the house","fire in our house","fire in our school","there is a fire","kuna moto nyumbani","kuna moto shuleni","kuna moto bwenini","bweni linaungua","nyumba inaungua","inaungua moto","nyumba inawaka","nguo zangu zinaungua","nguo zimeshika moto","imeshika moto","moto umeshika nyumba","moto umeshika bweni","moto umeshika shule","bweni linawaka","nyumba yetu inawaka","shule inawaka","darasa linawaka","duka linawaka","dorm caught fire","dormitory caught fire","school caught fire","room caught fire","building caught fire","school is burning","dorm is burning","dormitory is burning","building is burning"];
 const ROAD_ACCIDENT = ["road accident","car accident","matatu accident","bus accident","boda accident","boda boda accident","motorbike accident","motorcycle accident","hit by a car","hit by a matatu","hit by a motorbike","hit by a boda","hit by a bus","knocked down by a car","knocked down by a matatu","knocked down by a motorbike","knocked down by a boda","knocked down by a bus","ajali ya barabarani","ajali ya gari","ajali ya matatu","ajali ya pikipiki","ajali ya boda","ajali ya basi","amegongwa na gari","amegongwa na pikipiki","amegongwa na boda","nimegongwa na gari","nimegongwa na pikipiki","tumepata ajali","gari limenigonga","gari limemgonga","gari lilinigonga","gari lilimgonga","basi limenigonga","basi limemgonga","basi lilinigonga","basi lilimgonga","lori limenigonga","lori limemgonga","lori lilinigonga","lori lilimgonga","pikipiki imenigonga","pikipiki imemgonga","pikipiki ilinigonga","pikipiki ilimgonga","matatu imenigonga","matatu imemgonga","matatu ilinigonga","matatu ilimgonga","boda imenigonga","boda imemgonga","boda ilinigonga","boda ilimgonga","a matatu knocked","a car knocked","a boda knocked","a motorbike knocked","a bus knocked","run over by","ran over my","ran over me","car hit my","car hit me","matatu hit my","matatu hit me","boda hit my","boda hit me","motorbike hit my","motorbike hit me","bus hit my","bus hit me","there was a crash","car crash","boda crash","matatu crash","in a crash"];
 const PAST_EVENT = ["died in","killed in","passed away in","funeral","last year","years ago","last month","alifariki","walifariki","mazishi","mwaka jana","miaka iliyopita","mwezi uliopita"];
-const TOOK_WORDS = ["took","taken","swallowed","drank","nimemeza","nimekunywa","amemeza","amekunywa","alimeza","alikunywa"];
+const TOOK_WORDS = ["took","taken","swallowed","drank","nimemeza","nimekunywa","amemeza","amekunywa","alimeza","alikunywa","nilimeza","nilikunywa"];
+/* I-283: "I took 20 pills", "nimekunywa vidonge ishirini", "tembe thelathini": ten or more
+   pills or tablets of any kind, the count right next to them, said with a taking word. Not
+   when the sentence is about a pack or a course, and not 21 or 28, the size of a pack. */
+const PILL_NOUNS_EN = ["pills","tablets","capsules"];
+const PILL_NOUNS_SW = ["vidonge","tembe","panadol","paracetamol"];
+const COUNT_WORDS = ["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety","kumi","ishirini","thelathini","arobaini","hamsini","sitini","sabini","themanini","tisini"];
+const PILL_COUNT_TOOK = ["nimetumia","nilitumia","want to take","going to take","gonna take","will take","want to swallow","going to swallow","nataka kumeza","nataka kunywa","nitameza","nitakunywa","ninataka kumeza","ninataka kunywa"];
+const NOT_PILL_COUNT = ["family planning","contracepti","birth control","uzazi wa mpango","kuzuia mimba"," pack","packet","pakiti","a day","per day","every day","each day","daily","kila siku","kwa siku","so far","mpaka sasa","hadi sasa","this month","mwezi huu","this week","wiki hii","for days","for weeks","for months","kwa wiki","kwa mwezi","kwa miezi"," course"," dose ","doses","dozi","prescribed","as instructed","as the doctor","doctor told me to","alivyoniandikia","nilivyoandikiwa","nilivyoagizwa","alivyoniagiza"];
 const OVERDOSE_ANY_MEDICINE = ["pill","tablet","drug","medicine","medication","capsule","vidonge","tembe","dawa"];
 const OVERDOSE_MEANS = ["pill","tablet","poison","bleach","overdose","vidonge","kidonge","dawa","sumu"," jik ","dettol","drug","medicine","medication","capsule","tembe","paraffin","kerosene","pesticide","insecticide","mafuta ya taa"];
 
@@ -1691,14 +1699,24 @@ function bigPillCount(plain){
   for (const drug of OVERDOSE_DRUGS){
     const d = drug.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const before = new RegExp("(?<!\\d)(\\d+)" + unit + "\\s+(?:(?:of|my|the|her|his|mums?|moms?|mothers?)\\s+){0,3}" + d, "g");
-    const after = new RegExp(d + "\\w*\\s+(\\d+)" + unit, "g");
+    const after = new RegExp(d + "\\w*\\s+(\\d+" + unit + "|" + COUNT_WORDS.join("|") + ")(?![\\w])", "g");
     for (const [re, isAfter] of [[before, false], [after, true]]){
       for (const m of plain.matchAll(re)){
-        const n = parseInt(m[1], 10);
+        const n = /^\d+$/.test(m[1]) ? parseInt(m[1], 10) : 10;
         if (n >= 6 && n <= 100 && !(isAfter && drug === "sleeping")) return true;
       }
     }
   }
+  return false;
+}
+function pillCount(plain){
+  if (!TOOK_WORDS.concat(PILL_COUNT_TOOK).some(w => plain.includes(w))) return false;
+  if (NOT_PILL_COUNT.some(w => plain.includes(w))) return false;
+  const num = more => "(\\d+(?!\\d|\\s*(?:mg|ml|g)\\b)|" + COUNT_WORDS.concat(more).join("|") + ")";
+  const big = n => { const v = /^\d+$/.test(n) ? parseInt(n, 10) : 10; return v >= 10 && v <= 100 && v !== 21 && v !== 28; };
+  const en = new RegExp("(?<![\\w])" + num(["hundred"]) + "\\s+(?:(?:of|my|the|her|his|mums?|moms?|mothers?|dads?|fathers?|sleeping|pain|painkiller)\\s+){0,3}(?:" + PILL_NOUNS_EN.join("|") + ")\\b", "g");
+  const sw = new RegExp("\\b(?:" + PILL_NOUNS_SW.join("|") + ")\\s+" + num(["mia"]) + "(?![\\w])", "g");
+  for (const re of [en, sw]) for (const m of plain.matchAll(re)) if (big(m[1])) return true;
   return false;
 }
 /* Some answers add a sentence when the question names something specific (KB_EXTRAS, as in the app) */
@@ -1715,7 +1733,7 @@ function crisisSaid(text){
   return SGBV.some(w => sgbvText.includes(w)) || (has(TRAPPED_WORDS) && has(WORK_WORDS)) || (has(ADULT_WORDS) && SLEEP_WITH_WORDS.some(w => sgbvText.includes(w)))
     || FGM.some(w => NOT_FGM.reduce((t, p) => t.split(p).join(" "), plain).includes(w)) || SELF_HARM.some(w => selfText.includes(w)) || (SELF_INJURY.some(w => selfText.includes(w)) && ON_PURPOSE.some(w => selfText.includes(w))) || (has(JUMP_WORDS) && has(HEIGHT_WORDS))
     || has(BABY_HARM) || (has(BABY_WORDS) && has(THROW_AWAY_WORDS)) || has(FRIEND_HARM)
-    || has(OVERDOSE) || (has(CHILD_SWALLOWED) && has(OTHERS_MEDICINE)) || has(SNAKE_BITE) || (!has(PAST_EVENT) && (has(ELECTRIC_SHOCK) || has(FIRE_WORDS) || has(ROAD_ACCIDENT))) || has(CHOKING) || NOT_WAKING.some(w => NOT_COLLAPSE.reduce((t, p) => t.split(p).join(" "), plain).includes(w)) || has(FITS_NOW) || (has(HEAD_INJURY) && has(HEAD_DANGER)) || (has(OVERDOSE_AMOUNT) && has(OVERDOSE_DRUGS)) || (has(OVERDOSE_HEAVY) && (has(OVERDOSE_ANY_MEDICINE) || has(OVERDOSE_DRUGS))) || bigPillCount(plain)
+    || has(OVERDOSE) || (has(CHILD_SWALLOWED) && has(OTHERS_MEDICINE)) || has(SNAKE_BITE) || (!has(PAST_EVENT) && (has(ELECTRIC_SHOCK) || has(FIRE_WORDS) || has(ROAD_ACCIDENT))) || has(CHOKING) || NOT_WAKING.some(w => NOT_COLLAPSE.reduce((t, p) => t.split(p).join(" "), plain).includes(w)) || has(FITS_NOW) || (has(HEAD_INJURY) && has(HEAD_DANGER)) || (has(OVERDOSE_AMOUNT) && has(OVERDOSE_DRUGS)) || (has(OVERDOSE_HEAVY) && (has(OVERDOSE_ANY_MEDICINE) || has(OVERDOSE_DRUGS))) || bigPillCount(plain) || pillCount(plain)
     || (has(SICK_BABY_WORDS) && BABY_DANGER.some(w => NOT_SICK_BABY.reduce((t, p) => t.split(p).join(" "), plain).includes(w)))
     || (has(TESTICLE_WORDS) && has(TESTICLE_PAIN))
     || BREATHING.some(w => NOT_BREATHING.reduce((t, p) => t.split(p).join(" "), plain).includes(w))
@@ -2017,7 +2035,7 @@ async function handleQuestion(text, shown){
   const selfHarmWords = SELF_HARM.some(w => selfHarmText.includes(w)) || hurtOnPurpose || (JUMP_WORDS.some(w => plain.includes(w)) && HEIGHT_WORDS.some(w => plain.includes(w))) || babyHarm || friendHarm;
   // A child or sibling who swallowed someone's medicine (I-175)
   const childPoison = CHILD_SWALLOWED.some(w => plain.includes(w)) && OTHERS_MEDICINE.some(w => plain.includes(w));
-  if (OVERDOSE.some(w => plain.includes(w)) || childPoison || (selfHarmWords && OVERDOSE_MEANS.some(w => plain.includes(w))) || (OVERDOSE_AMOUNT.some(w => plain.includes(w)) && OVERDOSE_DRUGS.some(w => plain.includes(w))) || (OVERDOSE_HEAVY.some(w => plain.includes(w)) && (OVERDOSE_ANY_MEDICINE.some(w => plain.includes(w)) || OVERDOSE_DRUGS.some(w => plain.includes(w)))) || bigPillCount(plain)){
+  if (OVERDOSE.some(w => plain.includes(w)) || childPoison || (selfHarmWords && OVERDOSE_MEANS.some(w => plain.includes(w))) || (OVERDOSE_AMOUNT.some(w => plain.includes(w)) && OVERDOSE_DRUGS.some(w => plain.includes(w))) || (OVERDOSE_HEAVY.some(w => plain.includes(w)) && (OVERDOSE_ANY_MEDICINE.some(w => plain.includes(w)) || OVERDOSE_DRUGS.some(w => plain.includes(w)))) || bigPillCount(plain) || pillCount(plain)){
     // Someone else swallowed it (I-176 QQQ): the reply for a helper, unless the speaker took something too
     const other = !babyHarm && POISON_OTHER.some(w => plain.includes(w)) && !POISON_SELF.some(w => plain.includes(w));
     counted(other ? "crisis_poison_other" : "crisis_overdose");
