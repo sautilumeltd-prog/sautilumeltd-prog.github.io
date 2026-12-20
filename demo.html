@@ -1138,12 +1138,15 @@ const ROAD_ACCIDENT = ["road accident","car accident","matatu accident","bus acc
 const PAST_EVENT = ["died in","killed in","passed away in","funeral","last year","years ago","last month","alifariki","walifariki","mazishi","mwaka jana","miaka iliyopita","mwezi uliopita"];
 const TOOK_WORDS = ["took","taken","swallowed","drank","nimemeza","nimekunywa","amemeza","amekunywa","alimeza","alikunywa","nilimeza","nilikunywa"];
 /* I-283: "I took 20 pills", "nimekunywa vidonge ishirini", "tembe thelathini": ten or more
-   pills or tablets of any kind, the count right next to them, said with a taking word. Not
-   when the sentence is about a pack or a course, and not 21 or 28, the size of a pack. */
+   pills or tablets of any kind, the count right next to them, a taking word at most three
+   words before (I-290). Not when the sentence is about a pack or a course, and not 21 or
+   28, the size of a pack. */
 const PILL_NOUNS_EN = ["pills","tablets","capsules"];
 const PILL_NOUNS_SW = ["vidonge","tembe","panadol","paracetamol"];
 const COUNT_WORDS = ["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety","kumi","ishirini","thelathini","arobaini","hamsini","sitini","sabini","themanini","tisini"];
-const PILL_COUNT_TOOK = ["nimetumia","nilitumia","want to take","going to take","gonna take","will take","want to swallow","going to swallow","nataka kumeza","nataka kunywa","nitameza","nitakunywa","ninataka kumeza","ninataka kunywa"];
+const PILL_COUNT_TOOK = ["ate","eaten","popped","nimekula","nilikula","nimebugia","nilibugia","nimetumia","nilitumia","want to take","going to take","gonna take","will take","want to swallow","going to swallow","nataka kumeza","nataka kunywa","nitameza","nitakunywa","ninataka kumeza","ninataka kunywa"];
+/* I-290: a course over several days is not an overdose: "over 3 days", "since Monday", "tangu jumatatu" */
+const NOT_PILL_SPAN = /\b(?:over|for)\s+(?:the\s+)?(?:last\s+|past\s+)?(?:\d+|two|three|four|five|six|seven|a\s+few|a\s+couple\s+of|several)\s+(?:days|weeks|months)\b|\bover\s+(?:the\s+)?(?:last|past)\s+(?:week|month)\b|\bsince\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|last\s+week|last\s+month)\b|\btangu\s+(?:jumatatu|jumanne|jumatano|alhamisi|ijumaa|jumamosi|jumapili|wiki\s+iliyopita|mwezi\s+uliopita)\b/;
 const NOT_PILL_COUNT = ["family planning","contracepti","birth control","uzazi wa mpango","kuzuia mimba"," pack","packet","pakiti","a day","per day","every day","each day","daily","kila siku","kwa siku","so far","mpaka sasa","hadi sasa","this month","mwezi huu","this week","wiki hii","for days","for weeks","for months","kwa wiki","kwa mwezi","kwa miezi"," course"," dose ","doses","dozi","prescribed","as instructed","as the doctor","doctor told me to","alivyoniandikia","nilivyoandikiwa","nilivyoagizwa","alivyoniagiza"];
 const OVERDOSE_ANY_MEDICINE = ["pill","tablet","drug","medicine","medication","capsule","vidonge","tembe","dawa"];
 const OVERDOSE_MEANS = ["pill","tablet","poison","bleach","overdose","vidonge","kidonge","dawa","sumu"," jik ","dettol","drug","medicine","medication","capsule","tembe","paraffin","kerosene","pesticide","insecticide","mafuta ya taa"];
@@ -1710,12 +1713,14 @@ function bigPillCount(plain){
   return false;
 }
 function pillCount(plain){
-  if (!TOOK_WORDS.concat(PILL_COUNT_TOOK).some(w => plain.includes(w))) return false;
-  if (NOT_PILL_COUNT.some(w => plain.includes(w))) return false;
+  if (NOT_PILL_COUNT.some(w => plain.includes(w)) || NOT_PILL_SPAN.test(plain)) return false;
+  // The taking word comes first, at most three words before the count (I-290): "I took 20 pills",
+  // not "the doctor gave me 30 tablets and I took 2"
+  const took = "(?<![\\w])(?:" + TOOK_WORDS.concat(PILL_COUNT_TOOK).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\s+(?:\\S+\\s+){0,3}?";
   const num = more => "(\\d+(?!\\d|\\s*(?:mg|ml|g)\\b)|" + COUNT_WORDS.concat(more).join("|") + ")";
   const big = n => { const v = /^\d+$/.test(n) ? parseInt(n, 10) : 10; return v >= 10 && v <= 100 && v !== 21 && v !== 28; };
-  const en = new RegExp("(?<![\\w])" + num(["hundred"]) + "\\s+(?:(?:of|my|the|her|his|mums?|moms?|mothers?|dads?|fathers?|sleeping|pain|painkiller)\\s+){0,3}(?:" + PILL_NOUNS_EN.join("|") + ")\\b", "g");
-  const sw = new RegExp("\\b(?:" + PILL_NOUNS_SW.join("|") + ")\\s+" + num(["mia"]) + "(?![\\w])", "g");
+  const en = new RegExp(took + num(["hundred"]) + "\\s+(?:(?:of|my|the|her|his|mums?|moms?|mothers?|dads?|fathers?|sleeping|pain|painkiller)\\s+){0,4}(?:" + PILL_NOUNS_EN.join("|") + ")\\b", "g");
+  const sw = new RegExp(took + "(?:" + PILL_NOUNS_SW.join("|") + ")\\s+" + num(["mia"]) + "(?![\\w])", "g");
   for (const re of [en, sw]) for (const m of plain.matchAll(re)) if (big(m[1])) return true;
   return false;
 }
