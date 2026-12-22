@@ -1145,7 +1145,7 @@ const TOOK_WORDS = ["took","taken","swallowed","drank","nimemeza","nimekunywa","
    words before (I-290). Not when the sentence is about a pack or a course, and not 21 or
    28, the size of a pack. */
 const PILL_NOUNS_EN = ["pills","tablets","capsules"];
-const PILL_NOUNS_SW = ["vidonge","tembe","panadol","paracetamol"];
+const PILL_NOUNS_SW = ["vidonge","tembe","panadol","paracetamol","pills","tablets","capsules"];
 const COUNT_WORDS = ["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety","kumi","ishirini","thelathini","arobaini","hamsini","sitini","sabini","themanini","tisini"];
 const PILL_COUNT_TOOK = ["ate","eaten","popped","nimekula","nilikula","nimebugia","nilibugia","nimetumia","nilitumia","want to take","going to take","gonna take","will take","want to swallow","going to swallow","nataka kumeza","nataka kunywa","nitameza","nitakunywa","ninataka kumeza","ninataka kunywa"];
 /* I-290: a course over several days is not an overdose: "over 3 days", "since Monday", "tangu jumatatu" */
@@ -1723,7 +1723,9 @@ function pillCount(plain){
   const num = more => "(\\d+(?!\\d|\\s*(?:mg|ml|g)\\b)|" + COUNT_WORDS.concat(more).join("|") + ")";
   const big = n => { const v = /^\d+$/.test(n) ? parseInt(n, 10) : 10; return v >= 10 && v <= 100 && v !== 21 && v !== 28; };
   const en = new RegExp(took + num(["hundred"]) + "\\s+(?:(?:of|my|the|her|his|mums?|moms?|mothers?|dads?|fathers?|sleeping|pain|painkiller)\\s+){0,4}(?:" + PILL_NOUNS_EN.join("|") + ")\\b", "g");
-  const sw = new RegExp(took + "(?:" + PILL_NOUNS_SW.join("|") + ")\\s+" + num(["mia"]) + "(?![\\w])", "g");
+  // Kiswahili and Sheng put the count after: "vidonge 20", "pills ishirini", "panadol kama thelathini" (about thirty);
+  // not "pills 20 minutes ago" (I-293)
+  const sw = new RegExp(took + "(?:" + PILL_NOUNS_SW.join("|") + ")\\s+(?:kama\\s+|karibu\\s+)?" + num(["mia"]) + "(?![\\w])(?!\\s+(?:minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?)\\b)", "g");
   for (const re of [en, sw]) for (const m of plain.matchAll(re)) if (big(m[1])) return true;
   return false;
 }
